@@ -36,3 +36,6 @@ window.JBA = {
     signature: "contact.html?sujet=signature"   // déjà actif : mène au formulaire de candidature. Remplace par ton agenda (Calendly…) si tu veux
   }
 };
+
+/* Destination du formulaire (relais FormSubmit, adresse non affichée). */
+window.JBA.formulaire = "bWFydGluLmdpcmF1ZEBpY2xvdWQuY29t";

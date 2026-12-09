@@ -167,8 +167,9 @@
     form.removeAttribute("data-netlify"); form.removeAttribute("netlify-honeypot");
     var hp = form.querySelector("input[name=bot]"); if (hp) hp.name = "_honey";
     var fn = form.querySelector("input[name=form-name]"); if (fn) fn.remove();
-    if (C.email) {
-      form.action = "https://formsubmit.co/" + encodeURIComponent(C.email);
+    var dest = C.formulaire ? atob(C.formulaire) : C.email;
+    if (dest) {
+      form.action = "https://formsubmit.co/" + (C.formulaire ? dest : encodeURIComponent(dest));
       [["_next", new URL("merci.html", location.href).href], ["_subject", "JetBroker Academy · nouveau message"], ["_template", "table"], ["_captcha", "false"]].forEach(function (kv) {
         var i = d.createElement("input"); i.type = "hidden"; i.name = kv[0]; i.value = kv[1]; form.appendChild(i);
       });
