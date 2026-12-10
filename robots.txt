@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /merci
+Disallow: /liste
 
 Sitemap: https://martingiraud-maker.github.io/jetbroker-academy/sitemap.xml
