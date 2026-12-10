@@ -31,7 +31,8 @@
         setT("iban", C.iban); setT("bic", C.bic); co("bicrow").hidden = !C.bic;
         setT("ref", "JBA-" + key.toUpperCase() + "-" + String(Date.now()).slice(-5));
       }
-      var cf = co("confirm");
+      var wlf = co("none"); if (wlf) { var of = wlf.querySelector("input[name=offre]"); if (of) of.value = name; }
+      var cf = co("confirm"); cf.hidden = !hasBank && !url;
       cf.textContent = hasBank ? "J'ai fait le virement : prévenir Martin" : "Être prévenu à l'ouverture";
       cf.href = "contact.html?sujet=" + (hasBank ? "paiement" : "formation") + "&offre=" + encodeURIComponent(name) + (hasBank ? "&ref=" + encodeURIComponent(co("ref").textContent) : "");
       dlg.showModal();
@@ -216,4 +217,17 @@
   document.body.classList.add("has-mcta");
   function f() { b.classList.toggle("on", window.scrollY > window.innerHeight * 0.8); }
   window.addEventListener("scroll", f, { passive: true }); f();
+})();
+
+/* liste prioritaire cohorte 01 : envoi via FormSubmit, retour sur liste.html */
+(function () {
+  var C = window.JBA || {}, dest = C.formulaire ? atob(C.formulaire) : C.email;
+  Array.prototype.forEach.call(document.querySelectorAll("form.wl"), function (f) {
+    if (!dest) { f.addEventListener("submit", function (e) { e.preventDefault(); var m = document.createElement("p"); m.className = "form-note"; m.setAttribute("role", "status"); m.textContent = "L'inscription ouvre très bientôt. Merci de revenir dans quelques jours."; f.appendChild(m); }); return; }
+    f.action = "https://formsubmit.co/" + (C.formulaire ? dest : encodeURIComponent(dest));
+    var pdf = new URL("assets/guide/la-route-d-une-vente.pdf", location.href).href;
+    [["_next", new URL("liste.html", location.href).href], ["_subject", "JetBroker Academy · liste cohorte 01"], ["_template", "table"], ["_captcha", "false"],
+     ["_autoresponse", "Merci, vous êtes sur la liste prioritaire de la cohorte 01 de JetBroker Academy. Vous serez prévenu avant tout le monde à l'ouverture des inscriptions, au prix fondateurs. Votre fiche « La route d'une vente » : " + pdf]
+    ].forEach(function (kv) { var i = document.createElement("input"); i.type = "hidden"; i.name = kv[0]; i.value = kv[1]; f.appendChild(i); });
+  });
 })();

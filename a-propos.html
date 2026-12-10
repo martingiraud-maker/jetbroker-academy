@@ -18,7 +18,7 @@
 <header class="hd"><nav aria-label="Navigation"><a href="formation.html">Formation</a><a href="signature.html">Signature</a><a href="reseau.html">Réseau</a></nav><a class="word" href="index.html" aria-label="JetBroker Academy, accueil">JetBroker<small>Academy</small></a>
 <nav class="r" aria-label="Navigation secondaire"><a href="films.html">Films</a><a href="a-propos.html" aria-current=page>L'école</a><a href="contact.html">Contact</a></nav>
 <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="sheet"><span></span><span></span></button></header>
-<div class="sheet" id="sheet"><a href="index.html">Accueil</a><a href="formation.html">Formation</a><a href="signature.html">Signature</a><a href="reseau.html">Réseau</a><a href="films.html">Films</a><a href="a-propos.html">L'école</a><a href="contact.html">Contact</a><a href="formation.html#offres">Les offres</a><a href="acces/">Espace élèves</a></div>
+<div class="sheet" id="sheet"><a href="index.html">Accueil</a><a href="formation.html">Formation</a><a href="signature.html">Signature</a><a href="reseau.html">Réseau</a><a href="films.html">Films</a><a href="guide.html">Le guide</a><a href="a-propos.html">L'école</a><a href="contact.html">Contact</a><a href="formation.html#offres">Les offres</a><a href="acces/">Espace élèves</a></div>
 <main id="main">
 
 <section class="hero"><img src="assets/img/nu1.jpg" srcset="assets/img/nu1-m.jpg 960w, assets/img/nu1.jpg 2000w" sizes="100vw" alt="Ciel au-dessus d&#x27;une mer de nuages" fetchpriority=high decoding="async">
@@ -37,7 +37,7 @@
 <div class="mcta" aria-hidden="false"><span><b>Cohorte 01</b>Prix fondateurs · 20 places</span><a href="formation.html#offres">Les offres</a><a href="acces/">Espace élèves</a></div>
 <footer class="ft"><div class="top">
   <div><div class="word">JetBroker<small>Academy</small></div><p class="mute" style="margin-top:22px;font-size:15px;max-width:30ch">L'école de courtage en jets privés d'occasion. Lisboa.</p></div>
-  <div><h4>Apprendre</h4><ul><li><a href="formation.html">La formation</a></li><li><a href="formation.html#offres">Les offres</a></li><li><a href="signature.html">Signature</a></li><li><a href="reseau.html">Le Réseau</a></li><li><a href="films.html">Les films</a></li></ul></div>
+  <div><h4>Apprendre</h4><ul><li><a href="formation.html">La formation</a></li><li><a href="formation.html#offres">Les offres</a></li><li><a href="signature.html">Signature</a></li><li><a href="reseau.html">Le Réseau</a></li><li><a href="films.html">Les films</a></li><li><a href="guide.html">Le guide du métier</a></li></ul></div>
   <div><h4>L'école</h4><ul><li><a href="a-propos.html">L'école</a></li><li><a href="faq.html">Questions</a></li><li><a href="contact.html">Contact</a></li><li><a href="acces/">Espace élèves</a></li><li><a data-social="instagram" href="#">Instagram</a></li><li><a data-social="linkedin" href="#">LinkedIn</a></li><li><a data-social="tiktok" href="#">TikTok</a></li></ul></div>
   <div><h4>Légal</h4><ul><li><a href="mentions-legales.html">Mentions légales</a></li><li><a href="cgv.html">Conditions de vente</a></li><li><a href="confidentialite.html">Confidentialité</a></li></ul></div>
 </div><div class="bot"><span>© 2026 JetBroker Academy · Martin Giraud - Aviation, Unipessoal Lda · Rua Castilho, nº 39, 8º E, 1250-068 Lisboa · NIF 515489875</span><span>Photos : Unsplash</span></div></footer>
@@ -56,7 +56,14 @@
     <div class="co-row"><span>Référence</span><b data-co="ref"></b><button type="button" data-copy="ref">Copier</button></div>
     <p class="mute" style="font-size:14px;margin:14px 0 0">Indiquez la référence. À réception du virement, vous recevez par e-mail votre code pour l'Espace élèves, avec votre facture.</p>
   </div>
-  <p class="mute" data-co="none" hidden style="margin-top:18px">Les inscriptions ouvrent très bientôt. Laissez vos coordonnées : vous serez prévenu en premier et votre place sera gardée.</p>
+  <form class="form wl mini" name="liste" method="POST" action="liste.html" data-co="none" hidden>
+    <p class="mute" style="margin:18px 0 4px">Les inscriptions ouvrent très bientôt. Laissez votre e-mail : votre place est gardée et vous êtes prévenu en premier.</p>
+    <p hidden><label>Ne pas remplir <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
+    <input type="hidden" name="source" value="checkout"><input type="hidden" name="offre" value="">
+    <div class="r2"><label><span>Prénom</span><input name="prenom" autocomplete="given-name" required></label><label><span>E-mail</span><input type="email" name="email" autocomplete="email" required></label></div>
+    <label class="ck"><input type="checkbox" name="consentement" required><span>J'accepte de recevoir les e-mails de JetBroker Academy sur la cohorte 01. <a href="confidentialite.html">Confidentialité</a>.</span></label>
+    <div><button class="btn" type="submit">Garder ma place</button></div>
+  </form>
   <a class="btn o" data-co="confirm" href="contact.html?sujet=paiement">J'ai fait le virement</a>
 </dialog>
 <dialog class="player" id="player" aria-label="Lecteur vidéo"><button class="x" aria-label="Fermer">✕</button><video controls playsinline preload="none"></video></dialog>
