@@ -50,16 +50,7 @@
   <span class="up mute">Réserver votre place</span>
   <h2 id="co-t" data-co="name">Offre</h2>
   <p class="co-amt"><b data-co="amount"></b> <span class="mute" data-co="note"></span></p>
-  <a class="btn" data-co="card" href="#" hidden>Payer par carte</a>
-  <div data-co="bank" hidden>
-    <p class="up mute" style="margin:26px 0 8px">Virement bancaire · SEPA</p>
-    <div class="co-row"><span>Titulaire</span><b data-co="titulaire"></b></div>
-    <div class="co-row"><span>IBAN</span><b data-co="iban"></b><button type="button" data-copy="iban">Copier</button></div>
-    <div class="co-row" data-co="bicrow"><span>BIC</span><b data-co="bic"></b><button type="button" data-copy="bic">Copier</button></div>
-    <div class="co-row"><span>Montant</span><b data-co="amount2"></b></div>
-    <div class="co-row"><span>Référence</span><b data-co="ref"></b><button type="button" data-copy="ref">Copier</button></div>
-    <p class="mute" style="font-size:14px;margin:14px 0 0">Indiquez la référence. À réception du virement, vous recevez par e-mail votre code pour l'Espace élèves, avec votre facture.</p>
-  </div>
+  <div data-co="cardbox" hidden><a class="btn" data-co="card" href="#" rel="noopener">Payer par carte</a><p class="mute co-sec">Visa, Mastercard, Apple Pay, Google Pay · paiement sécurisé par Stripe · facture envoyée par e-mail</p></div>
   <form class="form wl mini" name="liste" method="POST" action="liste.html" data-co="none" hidden>
     <p class="mute" style="margin:18px 0 4px">Les inscriptions ouvrent très bientôt. Laissez votre e-mail : votre place est gardée et vous êtes prévenu en premier.</p>
     <p hidden><label>Ne pas remplir <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
@@ -68,7 +59,6 @@
     <label class="ck"><input type="checkbox" name="consentement" required><span>J'accepte de recevoir les e-mails de JetBroker Academy sur la cohorte 01. <a href="confidentialite.html">Confidentialité</a>.</span></label>
     <div><button class="btn" type="submit">Garder ma place</button></div>
   </form>
-  <a class="btn o" data-co="confirm" href="contact.html?sujet=paiement">J'ai fait le virement</a>
 </dialog>
 <dialog class="player" id="player" aria-label="Lecteur vidéo"><button class="x" aria-label="Fermer">✕</button><video controls playsinline preload="none"></video></dialog>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>

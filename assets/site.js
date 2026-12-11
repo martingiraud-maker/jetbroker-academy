@@ -23,26 +23,13 @@
         window.location.href = url || "contact.html?sujet=" + (key === "signature" ? "signature" : "formation"); return;
       }
       var name = btn.getAttribute("data-name") || key, amount = btn.getAttribute("data-amount") || "";
-      setT("name", name); setT("amount", amount); setT("amount2", amount); setT("note", btn.getAttribute("data-note"));
-      var card = co("card"); card.hidden = !url; if (url) card.href = url;
-      var hasBank = !!C.iban; co("bank").hidden = !hasBank; co("none").hidden = !!(url || hasBank);
-      if (hasBank) {
-        setT("titulaire", C.titulaire || "Martin Giraud - Aviation, Unipessoal Lda");
-        setT("iban", C.iban); setT("bic", C.bic); co("bicrow").hidden = !C.bic;
-        setT("ref", "JBA-" + key.toUpperCase() + "-" + String(Date.now()).slice(-5));
-      }
-      var wlf = co("none"); if (wlf) { var of = wlf.querySelector("input[name=offre]"); if (of) of.value = name; }
-      var cf = co("confirm"); cf.hidden = !hasBank && !url;
-      cf.textContent = hasBank ? "J'ai fait le virement : prévenir Martin" : "Être prévenu à l'ouverture";
-      cf.href = "contact.html?sujet=" + (hasBank ? "paiement" : "formation") + "&offre=" + encodeURIComponent(name) + (hasBank ? "&ref=" + encodeURIComponent(co("ref").textContent) : "");
+      setT("name", name); setT("amount", amount); setT("note", btn.getAttribute("data-note"));
+      /* paiement par carte uniquement (Stripe Payment Links dans config.js) ; sinon, liste prioritaire */
+      var card = co("card"), cbox = co("cardbox"), wlf = co("none");
+      if (url) { card.href = url + (url.indexOf("?") > -1 ? "&" : "?") + "client_reference_id=JBA-" + key.toUpperCase().slice(0, 3); }
+      if (cbox) cbox.hidden = !url;
+      if (wlf) { wlf.hidden = !!url; var of = wlf.querySelector("input[name=offre]"); if (of) of.value = name; }
       dlg.showModal();
-    });
-  });
-  each("[data-copy]", function (b) {
-    b.addEventListener("click", function () {
-      var v = co(b.getAttribute("data-copy")).textContent.replace(/\s+/g, b.getAttribute("data-copy") === "iban" ? "" : " ");
-      var done = function () { var t = b.textContent; b.textContent = "Copié"; setTimeout(function () { b.textContent = t; }, 1600); };
-      if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, function () {}); 
     });
   });
   if (dlg) dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });

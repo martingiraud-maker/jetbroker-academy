@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /merci
 Disallow: /liste
+Disallow: /paiement-confirme
 
 Sitemap: https://martingiraud-maker.github.io/jetbroker-academy/sitemap.xml

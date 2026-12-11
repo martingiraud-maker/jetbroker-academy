@@ -375,3 +375,8 @@ dialog.co::backdrop{background:rgba(255,255,255,.88)}
 .form.wl.mini{margin:0}
 .form.wl select{background:#fff}
 @media (max-width:760px){.toc ol{columns:1}.two{grid-template-columns:1fr;gap:10px}.steps li{grid-template-columns:1fr}.steps li>p{grid-column:1;grid-row:auto;margin-top:16px}.ex{padding:26px 22px}}
+
+.co-sec{font-size:12.5px;margin:10px 0 0;text-align:center;letter-spacing:.02em}
+dialog.co{max-height:92svh;overflow:auto}
+.co-row b[data-co=ref]{white-space:nowrap}
+.co-row b{word-break:normal;overflow-wrap:anywhere}
