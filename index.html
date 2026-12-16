@@ -12,11 +12,11 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/vol/vol.css">
+<link rel="stylesheet" href="assets/vol/vol2.css">
 <link rel="preload" href="assets/img/nu2.jpg" as="image" imagesrcset="assets/img/nu2-m.jpg 960w, assets/img/nu2.jpg 2000w" imagesizes="100vw">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Course", "name": "JetBroker Academy · Courtage en jets privés d'occasion", "description": "Devenez courtier en jets privés d'occasion : marché, lecture d'un avion, sourcing off-market, valorisation, acheteurs, LOI, APA, PPI, closing. 9 modules, 37 leçons, 13 modèles de documents. En français.", "inLanguage": "fr", "url": "https://martingiraud-maker.github.io/jetbroker-academy/", "provider": {"@type": "Organization", "name": "JetBroker Academy", "url": "https://martingiraud-maker.github.io/jetbroker-academy/"}, "offers": [{"@type": "Offer", "name": "Kit", "price": "197", "priceCurrency": "EUR", "category": "Paid"}, {"@type": "Offer", "name": "Essentiel", "price": "890", "priceCurrency": "EUR", "category": "Paid"}, {"@type": "Offer", "name": "Pro", "price": "1790", "priceCurrency": "EUR", "category": "Paid"}, {"@type": "Offer", "name": "Signature", "price": "10000", "priceCurrency": "EUR", "category": "Paid"}], "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT20H"}}</script>
 </head>
-<body>
+<body class="has-vol">
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="hd"><nav aria-label="Navigation"><a href="formation.html">Formation</a><a href="signature.html">Signature</a><a href="reseau.html">Réseau</a></nav><a class="word" href="index.html" aria-label="JetBroker Academy, accueil">JetBroker<small>Academy</small></a>
 <nav class="r" aria-label="Navigation secondaire"><a href="films.html">Films</a><a href="a-propos.html">L'école</a><a href="contact.html">Contact</a></nav>
@@ -24,32 +24,49 @@
 <div class="sheet" id="sheet"><a href="index.html">Accueil</a><a href="formation.html">Formation</a><a href="signature.html">Signature</a><a href="reseau.html">Réseau</a><a href="films.html">Films</a><a href="guide.html">Le guide</a><a href="a-propos.html">L'école</a><a href="contact.html">Contact</a><a href="formation.html#offres">Les offres</a><a href="acces/">Espace élèves</a></div>
 <main id="main">
 
-<section class="vol" id="vol" aria-label="Le vol : présentation de l'école">
+<section class="vol" id="vol" aria-label="Simulation : votre première vente d'un jet privé">
 <div class="vol-stage">
 <img class="vol-sky" src="assets/img/nu2.jpg" srcset="assets/img/nu2-m.jpg 960w, assets/img/nu2.jpg 2000w" sizes="100vw" alt="" fetchpriority=high decoding="async">
-<div class="giant" aria-hidden="true"><span class="l">Jet</span><span class="r">Broker</span></div>
+<div class="giant" aria-hidden="true"><span>Jet</span><span>Broker</span></div>
 <canvas aria-hidden="true"></canvas>
-<div class="ch ch0" data-ch="-1,0,0.07,0.12"><span class="up k">L'école des courtiers</span><h1>Vendez des jets privés</h1><span class="up sub">Sans avion · Sans capital · Avec une méthode</span><div class="hl"><a class="lnk" href="#calcul">Faire le calcul</a><a class="lnk" href="formation.html#offres">Les offres</a></div></div>
-<div class="ch ch1" data-ch="0.17,0.21,0.35,0.39"><span class="up">Ce qu'il ne vous faut pas</span>
-<ul class="vol-strike"><li><s>Un avion</s></li><li><s>Un capital</s></li><li><s>Une licence de pilote</s></li><li><s>Des amis milliardaires</s></li></ul>
-<p class="after">Il vous faut une méthode. <em>La voici.</em></p></div>
-<div class="ch ch2" data-ch="0.46,0.5,0.61,0.65"><span class="up">Module 2 · Lire un avion</span><h2>Ouvrez-le.<br>Lisez-le.</h2><p>Avionique, aménagement, visites de cellule, programme moteur, APU. La spec sheet et les rapports de maintenance disent tout du prix. Le module 2 vous apprend à les lire.</p></div>
-<div class="lbls" aria-hidden="true">
-<div class="lbl lf" data-a="cockpit"><span>Avionique<small>suite, mises à jour, ADS-B</small></span></div>
-<div class="lbl dn" data-a="cabine"><span>Aménagement<small>12 places, année de refit</small></span></div>
-<div class="lbl dn" data-a="cellule"><span>Cellule<small>visites, C-check, corrosion</small></span></div>
-<div class="lbl" data-a="moteurs"><span>Moteurs<small>heures, cycles, programme</small></span></div>
-<div class="lbl" data-a="apu"><span>APU<small>état, heures, couverture</small></span></div>
+
+<div class="ch ch-hero" data-ch="-1,0,0.045,0.085"><span class="up">Simulation · votre première vente</span><h1>Vendez des jets privés</h1><span class="up sub">Sans avion · Sans capital · Avec une méthode</span>
+<div class="cue"><span>Faites défiler<span class="cue-l">, vous concluez une vente</span></span><i></i></div></div>
+
+<div class="ch card" data-ch="0.09,0.115,0.185,0.215"><span class="n">01 · Le mandat</span><h2>Un propriétaire vous confie son avion.</h2>
+<div class="spec"><div><span>Appareil</span><b>Grand-cabine</b></div><div><span>Année</span><b>2012</b></div><div><span>Heures</span><b>4 300 h</b></div><div><span>Places</span><b>13</b></div><div><span>Prix demandé</span><b>18,5 M$</b></div><div><span>Mandat</span><b>Exclusif, 90 j</b></div></div>
+<span class="mod">Module 3 · Sourcing off-market</span></div>
+
+<div class="ch card r top" data-ch="0.22,0.245,0.3,0.325"><span class="n">02 · L'acheteur</span><h2>Trois acheteurs qualifiés. Un seul est prêt.</h2>
+<div class="board"><div class="row hot"><span data-flap="GENÈVE" data-len="9"></span><span>Family office · prêt</span></div><div class="row"><span data-flap="NEW YORK" data-len="9"></span><span>En attente</span></div><div class="row"><span data-flap="SÃO PAULO" data-len="9"></span><span>Financement</span></div></div>
+<span class="mod">Module 5 · Trouver et qualifier l'acheteur</span></div>
+
+<div class="ch card top" data-ch="0.33,0.35,0.41,0.435"><span class="n">03 · La LOI</span><h2>Offre écrite à 17,2 M$.</h2><p>Acompte de 500 000 $ en escrow, jamais chez le vendeur. Votre nom est en tête du document.</p>
+<svg class="sig" viewBox="0 0 400 64" aria-hidden="true"><path d="M8 44c14-26 26-34 30-22s-10 30-4 30 18-34 26-34-6 32 2 32 14-22 20-22 0 18 8 18 16-26 26-26-8 26 2 26 22-30 34-30 6 18 14 18 14-12 22-12 6 10 14 10c20 0 40-14 64-16 24-2 50 6 84 2"/></svg>
+<div class="sigline"><span>Pour l'acheteur</span><span>Lu et approuvé</span></div>
+<span class="mod">Module 6 · LOI et négociation</span></div>
+
+<div class="ch card top" data-ch="0.45,0.475,0.545,0.57"><span class="n">04 · L'APA</span><h2>Le vrai contrat, signé avant l'inspection.</h2><p>Ce qui sera vérifié, ce qui sera accepté, qui paie quoi. Chaque version se négocie.</p>
+<div class="big">Version <span data-apa>1</span></div>
+<span class="mod">Module 7 · APA et closing</span></div>
+
+<div class="ch card top" data-ch="0.6,0.625,0.79,0.815"><span class="n">05 · La PPI</span><h2>Pre-Purchase Inspection. L'avion est ouvert.</h2><p>Chaque point a été écrit dans l'APA. Un défaut trouvé se négocie sur un texte déjà signé.</p>
+<div class="spec"><div><span>Prix ajusté</span><b data-price>17 200 000 $</b></div><div><span>Points contrôlés</span><b>5 / 5</b></div></div>
+<span class="mod">Module 2 · Lire un avion</span></div>
+<div class="ppi-ls" aria-hidden="true">
+<div class="ppi-l lf" data-a="avionique"><span>Avionique<em></em><small>Suite à jour, ADS-B conforme</small></span></div>
+<div class="ppi-l dn" data-a="cabine"><span>Cabine<em></em><small>Aménagement, refit 2021</small></span></div>
+<div class="ppi-l dn warn" data-a="cellule"><span>Cellule<em></em><small>Corrosion mineure · −120 000 $</small></span></div>
+<div class="ppi-l" data-a="moteurs"><span>Moteurs<em></em><small>Programme à jour</small></span></div>
+<div class="ppi-l" data-a="apu"><span>APU<em></em><small>Heures et couverture OK</small></span></div>
 </div>
-<div class="cities" aria-hidden="true"></div>
-<div class="ch ch3" data-ch="0.72,0.77,1.5,1.6"><span class="up">Un marché sans frontières</span><h2>Vendez depuis n'importe où.</h2><p>Les avions sont partout, les acheteurs aussi. Une méthode, un téléphone, des documents solides : c'est tout ce qui voyage avec vous. Off-market d'abord.</p>
-<div class="board" role="img" aria-label="Tableau des départs : quatre ventes en cours, une à chaque étape, LOI, APA, PPI, closing">
-<div class="row hdr"><span>Dossier</span><span>Acheteur à</span><span>Étape</span><span>Statut</span></div>
-<div class="row"><span>JBA 01</span><span data-flap="GENÈVE" data-len="12"></span><span>LOI</span><span class="st"><b></b>Signée</span></div>
-<div class="row"><span>JBA 02</span><span data-flap="NEW YORK" data-len="12"></span><span>APA</span><span class="st">Version 14</span></div>
-<div class="row"><span>JBA 03</span><span data-flap="SÃO PAULO" data-len="12"></span><span>PPI</span><span class="st">En cours</span></div>
-<div class="row"><span>JBA 04</span><span data-flap="SINGAPOUR" data-len="12"></span><span>Closing</span><span class="st">Commission versée</span></div>
-</div></div>
+
+<div class="ch ch-close" data-ch="0.82,0.85,1.5,1.6"><span class="up">06 · Closing</span><h2>L'avion change de propriétaire.<br>Vous êtes payé.</h2>
+<div class="combig" data-combig>0 $</div>
+<p>Commission de 3 % sur 17 080 000 $, partagée 50/50 avec le courtier de l'acheteur. Simulation : en vrai, le Dossier B a pris 71 jours, et aucun revenu n'est garanti.</p>
+<div class="cta-row"><a class="btn" href="formation.html#offres">Apprendre à le faire pour de vrai</a><a class="btn o" href="#calcul">Faire mon calcul</a></div></div>
+
+<div class="hud" aria-label="Avancement du dossier"><ol><li><b>1</b>Mandat</li><li><b>2</b>Acheteur</li><li><b>3</b>LOI</li><li><b>4</b>APA</li><li><b>5</b>PPI</li><li><b>6</b>Closing</li></ol><div class="com"><span>Votre commission</span><b data-com>0 $</b></div></div>
 </div></section>
 <div class="strip up"><span>9 modules</span><span>37 leçons vidéo</span><span>13 modèles de documents</span><span>1 vente réelle décortiquée</span><span>Garantie 14 jours</span></div>
 
@@ -57,13 +74,9 @@
 <div class="tx"><span class="up">Dossier B · Étude de cas, module 9</span><h2>Personne n'en voulait.<br>Vendu en 71 jours.</h2>
 <p>Un grand-cabine de 36 ans. Visites en retard, APU en panne, un moteur à 66 heures de sa révision. Le genre d'avion que l'on retire des annonces.</p>
 <p>Martin l'a présenté à un acheteur professionnel, a écrit une inspection ligne par ligne et a fait accepter les défauts par écrit. Soixante et onze jours plus tard, l'avion changeait de registre.</p>
-<div class="figs up-in"><div><b>36</b><span>ans d'âge</span></div><div><b>66 h</b><span>avant la révision moteur</span></div><div><b>14</b><span>versions de l'APA</span></div><div><b>71 j</b><span>de la LOI au closing</span></div></div>
+<div class="figs"><div><b>36</b><span>ans d'âge</span></div><div><b>66 h</b><span>avant la révision moteur</span></div><div><b>14</b><span>versions de l'APA</span></div><div><b>71 j</b><span>de la LOI au closing</span></div></div>
 <p class="mute" style="font-size:13px;margin-top:26px">Documents réels, anonymisés, étudiés pièce par pièce dans la formation.</p></div></div>
-<section class="rt" id="route" aria-label="La route d'une vente"><div class="rt-stage">
-<div class="rt-head"><div><span class="up">La route d'une vente · Dossier B</span><h2>Quatre étapes. Jamais dans un autre ordre.</h2></div><p><a class="lnk" href="guide.html">Le guide du métier, offert</a></p></div>
-<div class="rt-steps"><div class="rt-step"><div class="rt-big" aria-hidden="true"><span>LOI</span><span>LOI</span><span>LOI</span><span>LOI</span></div><div class="rt-tx"><span class="up">J 0 · LOI</span><h3>L'offre écrite.</h3><p>Le prix, les conditions, le calendrier. L'acompte part en escrow, jamais chez le vendeur. Votre nom est en tête du document.</p></div></div><div class="rt-step"><div class="rt-big" aria-hidden="true"><span>APA</span><span>APA</span><span>APA</span><span>APA</span></div><div class="rt-tx"><span class="up">Étape 2 · APA</span><h3>Le vrai contrat.</h3><p>Signé avant l'inspection, l'Aircraft Purchase Agreement en fixe le cadre : ce qui sera vérifié, ce qui sera accepté, qui paie quoi.</p></div></div><div class="rt-step"><div class="rt-big" aria-hidden="true"><span>PPI</span><span>PPI</span><span>PPI</span><span>PPI</span></div><div class="rt-tx"><span class="up">Étape 3 · PPI</span><h3>Pre-Purchase Inspection.</h3><p>Chaque point est écrit à l'avance. Les défauts trouvés se négocient sur un texte déjà signé, pas sur une impression.</p></div></div><div class="rt-step"><div class="rt-big" aria-hidden="true"><span>Closing</span><span>Closing</span><span>Closing</span><span>Closing</span></div><div class="rt-tx"><span class="up">J 71 · Closing</span><h3>L'avion change de mains.</h3><p>Transfert de propriété, radiation, fonds libérés par l'escrow. Votre commission est versée le même jour.</p></div></div></div>
-<div class="rt-rail"><div class="rt-line"><div class="rt-fill"></div><svg class="rt-plane" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)"/></svg></div><ol><li>LOI<small>J 0</small></li><li>APA<small>Étape 2</small></li><li>PPI<small>Étape 3</small></li><li>Closing<small>J 71</small></li></ol></div>
-</div></section>
+
 <div class="full zoom"><img src="assets/img/cabine2.jpg" srcset="assets/img/cabine2-m.jpg 960w, assets/img/cabine2.jpg 2000w" sizes="100vw" alt="Cabine lumineuse d&#x27;un jet privé" loading=lazy decoding="async"></div>
 <section class="sec g" id="calcul"><div class="head up-in"><span class="up">Le calcul</span><h2>Une vente. Une commission.</h2><p>Déplacez le curseur. La commission se négocie au mandat, souvent partagée avec un confrère.</p></div>
 <div class="calc"><div class="calc-in">
@@ -100,7 +113,7 @@
 <section class="echo" aria-label="Réserver"><span class="up">Cohorte 01 · Prix fondateurs</span>
 <div><div class="echo-w"><span>Embarquez.</span><span aria-hidden="true">Embarquez.</span><span aria-hidden="true">Embarquez.</span><span aria-hidden="true">Embarquez.</span><span aria-hidden="true">Embarquez.</span></div></div>
 <p class="after">Vingt places.<br>Ensuite, le prix monte.</p>
-<div class="cta-row"><a class="btn" href="formation.html#offres">Réserver ma place</a><a class="btn o" href="#liste">Liste prioritaire</a></div></section>
+<div class="cta-row"><a class="btn" href="formation.html#offres">Réserver ma place</a><a class="btn o" href="guide.html">Le guide du métier, offert</a></div></section>
 
 </main>
 <div class="mcta" aria-hidden="false"><span><b>Cohorte 01</b>Prix fondateurs · 20 places</span><a href="formation.html#offres">Les offres</a><a href="acces/">Espace élèves</a></div>
@@ -127,6 +140,6 @@
 </dialog>
 <dialog class="player" id="player" aria-label="Lecteur vidéo"><button class="x" aria-label="Fermer">✕</button><video controls playsinline preload="none"></video></dialog>
 <script src="assets/config.js"></script><script src="assets/site.js"></script>
-<script type="module" src="assets/vol/vol.js"></script>
+<script src="assets/vol/vol2.js" defer></script>
 </body>
 </html>
