@@ -76,6 +76,7 @@ body.vol-top .hd.on{background:transparent;box-shadow:none;color:#fff;padding-to
   .board [data-flap] i{width:1.05em;height:1.55em;font-size:10.5px}
   .ch3 p{display:none}
   .cty{font-size:8px}
+  .lbl[data-a=cellule]{display:none}
 }
 
 /* ---------- route d'une vente, épinglée ---------- */
@@ -113,6 +114,8 @@ body.vol-top .hd.on{background:transparent;box-shadow:none;color:#fff;padding-to
   .rt-step{grid-template-columns:1fr;gap:20px;align-content:center}
   .rt-big{font-size:31vw}
   .rt-step:last-child .rt-big{font-size:19vw}
+  .rt-tx{padding-top:58px}
+  .rt-step:last-child .rt-tx{padding-top:30px}
   .rt-tx h3{font-size:22px}
   .rt-tx p{font-size:15px}
   .rt-rail li{font-size:9px;letter-spacing:.18em}
