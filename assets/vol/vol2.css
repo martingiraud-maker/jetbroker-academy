@@ -118,3 +118,4 @@ body.has-vol .mcta{display:none}
 .offers.up-in.in .offer:nth-child(2){transition-delay:.1s}.offers.up-in.in .offer:nth-child(3){transition-delay:.2s}.offers.up-in.in .offer:nth-child(4){transition-delay:.3s}
 @media (prefers-reduced-motion:reduce){.cue i::after{animation:none}.js .up-in,.offers.up-in .offer{opacity:1;transform:none}}
 .ppi-ls{display:none!important}.vol-stage{background:#1c1f23}
+.giant{display:none!important}

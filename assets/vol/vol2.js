@@ -23,18 +23,34 @@
 
   /* ---------- vraies photos, montées en plans ---------- */
   const small = Math.min(screen.width, W.innerWidth) * (W.devicePixelRatio || 1) < 1100 || W.innerWidth < 760;
-  const IMG = sec.dataset.img || 'assets/img/';
+  const IMG = sec.dataset.img || 'assets/img/', VOL = 'assets/vol/', M = small ? '-m' : '';
+  const pics = {};
+  const pic = (k, url) => { const im = new Image(); im.decoding = 'async'; im.src = url; im.onload = () => { im.ok = 1; need = 1; }; pics[k] = im; return im; };
+  ['cuir', 'nu2', 'approche2', 'cabine', 'cabine2', 'falcon-c', 'brume'].forEach((k) => pic(k, IMG + k + M + '.jpg'));
+  pic('jA', VOL + 'jet-approche2' + M + '.webp'); pic('jG', VOL + 'jet-gulf' + M + '.webp');
   // [photo, début, fin, zoom départ, zoom fin, point x, point y, glissement x]
   const SHOTS = [
-    ['approche2', -0.1, 0.1, 1.0, 1.45, 0.5, 0.42, 0],
-    ['gulf', 0.08, 0.23, 1.06, 1.22, 0.62, 0.55, -0.04],
-    ['aile', 0.21, 0.34, 1.0, 1.18, 0.5, 0.45, 0.05],
     ['cabine', 0.32, 0.46, 1.0, 1.3, 0.5, 0.45, 0],
     ['cabine2', 0.44, 0.6, 1.05, 1.25, 0.5, 0.5, 0.04],
     ['falcon-c', 0.58, 0.83, 1.0, 1.3, 0.55, 0.42, -0.03],
     ['brume', 0.81, 1.1, 1.0, 1.25, 0.6, 0.45, 0],
-  ].map((x) => { const im = new Image(); im.decoding = 'async'; im.src = IMG + x[0] + (small ? '-m' : '') + '.jpg'; im.onload = () => { im.ok = 1; need = 1; }; return { im, a: x[1], b: x[2], z0: x[3], z1: x[4], fx: x[5], fy: x[6], dx: x[7] }; });
-  W.__volReady = () => SHOTS.every((s) => s.im.ok);
+  ].map((x) => ({ im: pics[x[0]], a: x[1], b: x[2], z0: x[3], z1: x[4], fx: x[5], fy: x[6], dx: x[7] }));
+  W.__volReady = () => Object.values(pics).every((im) => im.ok);
+  // rectangle « cover » d'une image, zoomé, avec le point (fx, fy) de l'image amené en (sx, sy) de l'écran
+  function cover(im, z, fx, fy, sx, sy) {
+    const iw = im.naturalWidth, ih = im.naturalHeight, sc = Math.max(vw / iw, vh / ih) * z, w = iw * sc, h = ih * sc;
+    let x = sx - fx * w, y = sy - fy * h;
+    x = Math.min(0, Math.max(vw - w, x)); y = Math.min(0, Math.max(vh - h, y));
+    return [x, y, w, h];
+  }
+  function giantText(txt, y, alpha, size, color, stroke) {
+    cx.save(); cx.globalAlpha = alpha; cx.font = `500 ${size}px "Inter Tight", "Inter", system-ui, sans-serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle';
+    if ('letterSpacing' in cx) cx.letterSpacing = `${-0.04 * size}px`;
+    const mw = cx.measureText(txt).width; if (mw > vw * 0.94) { size *= (vw * 0.94) / mw; cx.font = `500 ${size}px "Inter Tight", "Inter", system-ui, sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-0.04 * size}px`; }
+    if (stroke) { cx.lineWidth = 1.2; cx.strokeStyle = color; cx.strokeText(txt, vw / 2, y); } else { cx.fillStyle = color; cx.fillText(txt, vw / 2, y); }
+    cx.restore();
+  }
 
   /* ---------- géométrie de dessin ---------- */
   let vw = 0, vh = 0, dpr = 1;
@@ -82,16 +98,56 @@
 
     // images
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh);
-    const XF = 0.025;
+    const XF = 0.025, port = vw / vh < 0.9;
+    const fade = (a0, b0) => clamp((p - (a0 - XF)) / (2 * XF)) * (1 - clamp((p - (b0 - XF)) / (2 * XF)));
+    // 1 · la cabine, puis on traverse le hublot
+    const P = pics;
+    if (p < 0.12 && P.cuir.ok && P.nu2.ok) {
+      const t = ramp(p, 0.0, 0.085), z = lerp(1, 4.2, t * t);
+      const WX = 0.765, WY = 0.45;
+      const tx = lerp(port ? vw * 0.5 : vw * 0.62, vw / 2, t), ty = lerp(vh * 0.55, vh / 2, t);
+      const r = cover(P.cuir, z, WX, WY, tx, ty);
+      const sky = cover(P.nu2, 1.25 - 0.2 * t, 0.5, 0.5, vw / 2, vh / 2);
+      cx.globalAlpha = 1; cx.drawImage(P.cuir, r[0], r[1], r[2], r[3]);
+      const ex = r[0] + WX * r[2], ey = r[1] + WY * r[3], rx = 0.082 * r[2], ry = 0.15 * r[3];
+      const grow = 1 + 6 * ramp(p, 0.06, 0.1);
+      cx.save(); cx.beginPath(); cx.ellipse(ex, ey, rx * grow, ry * grow, 0, 0, 6.2832); cx.clip();
+      cx.drawImage(P.nu2, sky[0], sky[1], sky[2], sky[3]); cx.restore();
+      if (p > 0.085) { cx.globalAlpha = ramp(p, 0.085, 0.105); cx.drawImage(P.nu2, sky[0], sky[1], sky[2], sky[3]); }
+    }
+    // 2 · le jet arrive vers vous, texte géant derrière lui
+    let al = fade(0.105, 0.215);
+    if (al > 0 && P.approche2.ok && P.jA.ok) {
+      const t = clamp((p - 0.09) / 0.13), z = lerp(port ? 1.0 : 1.0, port ? 1.5 : 1.35, ease(t));
+      const r = cover(P.approche2, z, 0.5, 0.52, vw / 2, vh * (port ? 0.52 : 0.56));
+      cx.globalAlpha = al; cx.drawImage(P.approche2, r[0], r[1], r[2], r[3]);
+      const size = Math.min(vw * (port ? 0.3 : 0.2), 320);
+      giantText('JETBROKER', vh * lerp(0.5, 0.42, t), al * 0.92, size, '#fff');
+      const bx = 84 / 2000, by = 614 / 1600, bw = 1801 / 2000, bh = 472 / 1600;
+      cx.globalAlpha = al; cx.drawImage(P.jA, r[0] + bx * r[2], r[1] + by * r[3], bw * r[2], bh * r[3]);
+    }
+    // 3 · page blanche : le jet traverse l'écran, l'écho du mot derrière
+    al = fade(0.215, 0.33);
+    if (al > 0 && P.jG.ok) {
+      const t = clamp((p - 0.19) / 0.16);
+      cx.globalAlpha = al; cx.fillStyle = '#f3f4f5'; cx.fillRect(0, 0, vw, vh);
+      const size = Math.min(vw * (port ? 0.26 : 0.17), 300), off = lerp(0.25, -0.25, t) * vw;
+      for (let i = 0; i < 4; i++) {
+        cx.save(); cx.translate(off * (1 + i * 0.25), 0);
+        giantText('OFF-MARKET', vh * (port ? 0.2 : 0.74) + i * size * 0.16, al * (i ? 0.25 / i : 0.9), size, '#1c1f23', i > 0);
+        cx.restore();
+      }
+      const jw = vw * (port ? 1.1 : 0.62), jh = jw * P.jG.naturalHeight / P.jG.naturalWidth;
+      const jx = lerp(vw * 1.05, port ? -vw * 0.05 : vw * 0.36, ease(clamp(t * 1.25))), jy = vh * (port ? 0.33 : 0.56) - jh / 2 + Math.sin(t * 6) * 6;
+      cx.save(); cx.globalAlpha = al * 0.18; cx.filter = 'blur(14px)'; cx.drawImage(P.jG, jx + 30, jy + jh * 0.55, jw, jh * 0.45); cx.restore();
+      cx.globalAlpha = al; cx.drawImage(P.jG, jx, jy, jw, jh);
+    }
     SHOTS.forEach((sh) => {
       if (!sh.im.ok || p < sh.a - XF || p > sh.b + XF) return;
-      const al = clamp((p - (sh.a - XF)) / (2 * XF)) * (1 - clamp((p - (sh.b - XF)) / (2 * XF)));
+      const a2 = fade(sh.a, sh.b);
       const t = clamp((p - sh.a) / (sh.b - sh.a));
-      const z = lerp(sh.z0, sh.z1, ease(t)), iw = sh.im.naturalWidth, ih = sh.im.naturalHeight;
-      const sc = Math.max(vw / iw, vh / ih) * z, w = iw * sc, h = ih * sc;
-      let x = vw / 2 - (sh.fx + sh.dx * (t - 0.5)) * w + (0.5 * w - vw / 2) * 0, y = vh / 2 - sh.fy * h;
-      x = Math.min(0, Math.max(vw - w, x)); y = Math.min(0, Math.max(vh - h, y));
-      cx.globalAlpha = Math.min(1, al); cx.drawImage(sh.im, x, y, w, h);
+      const z = lerp(sh.z0, sh.z1, ease(t)), r = cover(sh.im, z, sh.fx + sh.dx * (t - 0.5), sh.fy, vw / 2, vh / 2);
+      cx.globalAlpha = Math.min(1, a2); cx.drawImage(sh.im, r[0], r[1], r[2], r[3]);
     });
     cx.globalAlpha = 1;
 
