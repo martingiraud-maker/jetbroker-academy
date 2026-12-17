@@ -26,14 +26,13 @@
   const IMG = sec.dataset.img || 'assets/img/', VOL = 'assets/vol/', M = small ? '-m' : '';
   const pics = {};
   const pic = (k, url) => { const im = new Image(); im.decoding = 'async'; im.src = url; im.onload = () => { im.ok = 1; need = 1; }; pics[k] = im; return im; };
-  ['cuir', 'nu2', 'approche2', 'cabine', 'cabine2', 'falcon-c', 'brume'].forEach((k) => pic(k, IMG + k + M + '.jpg'));
+  ['cuir', 'approche2', 'gulf', 'cabine', 'cabine2', 'brume'].forEach((k) => pic(k, IMG + k + M + '.jpg'));
   pic('jA', VOL + 'jet-approche2' + M + '.webp'); pic('jG', VOL + 'jet-gulf' + M + '.webp');
   // [photo, début, fin, zoom départ, zoom fin, point x, point y, glissement x]
   const SHOTS = [
-    ['cabine', 0.32, 0.46, 1.0, 1.3, 0.5, 0.45, 0],
+    ['cabine', 0.34, 0.46, 1.15, 1.35, 0.5, 0.45, 0],
     ['cabine2', 0.44, 0.6, 1.05, 1.25, 0.5, 0.5, 0.04],
-    ['falcon-c', 0.58, 0.83, 1.0, 1.3, 0.55, 0.42, -0.03],
-    ['brume', 0.81, 1.1, 1.0, 1.25, 0.6, 0.45, 0],
+    ['brume', 0.84, 1.1, 1.0, 1.2, 0.6, 0.45, 0],
   ].map((x) => ({ im: pics[x[0]], a: x[1], b: x[2], z0: x[3], z1: x[4], fx: x[5], fy: x[6], dx: x[7] }));
   W.__volReady = () => Object.values(pics).every((im) => im.ok);
   // rectangle « cover » d'une image, zoomé, avec le point (fx, fy) de l'image amené en (sx, sy) de l'écran
@@ -100,36 +99,35 @@
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh);
     const XF = 0.025, port = vw / vh < 0.9;
     const fade = (a0, b0) => clamp((p - (a0 - XF)) / (2 * XF)) * (1 - clamp((p - (b0 - XF)) / (2 * XF)));
-    // 1 · la cabine, puis on traverse le hublot
-    const P = pics;
-    if (p < 0.12 && P.cuir.ok && P.nu2.ok) {
-      const t = ramp(p, 0.0, 0.085), z = lerp(1, 4.2, t * t);
-      const WX = 0.765, WY = 0.45;
-      const tx = lerp(port ? vw * 0.5 : vw * 0.62, vw / 2, t), ty = lerp(vh * 0.55, vh / 2, t);
-      const r = cover(P.cuir, z, WX, WY, tx, ty);
-      const sky = cover(P.nu2, 1.25 - 0.2 * t, 0.5, 0.5, vw / 2, vh / 2);
-      cx.globalAlpha = 1; cx.drawImage(P.cuir, r[0], r[1], r[2], r[3]);
-      const ex = r[0] + WX * r[2], ey = r[1] + WY * r[3], rx = 0.082 * r[2], ry = 0.15 * r[3];
-      const grow = 1 + 6 * ramp(p, 0.06, 0.1);
-      cx.save(); cx.beginPath(); cx.ellipse(ex, ey, rx * grow, ry * grow, 0, 0, 6.2832); cx.clip();
-      cx.drawImage(P.nu2, sky[0], sky[1], sky[2], sky[3]); cx.restore();
-      if (p > 0.085) { cx.globalAlpha = ramp(p, 0.085, 0.105); cx.drawImage(P.nu2, sky[0], sky[1], sky[2], sky[3]); }
+    // passage par un hublot : l'image de base zoome vers le hublot, l'autre image s'ouvre dedans
+    function portal(base, WX, WY, RX, RY, inner, p0, p1, zmax, innerZ) {
+      const t = ramp(p, p0, p1 - 0.025), z = lerp(1, zmax, t * t);
+      const tx = lerp(vw / 2 + (WX - 0.5) * vw * 0.6, vw / 2, t), ty = lerp(vh / 2 + (WY - 0.5) * vh * 0.5, vh / 2, t);
+      const r = cover(base, z, WX, WY, tx, ty);
+      const ir = cover(inner, innerZ - 0.15 * t, 0.5, 0.5, vw / 2, vh / 2);
+      cx.drawImage(base, r[0], r[1], r[2], r[3]);
+      const ex = r[0] + WX * r[2], ey = r[1] + WY * r[3];
+      const grow = 1 + 9 * ramp(p, lerp(p0, p1, 0.55), p1 - 0.01);
+      cx.save(); cx.beginPath(); cx.ellipse(ex, ey, RX * r[2] * grow, RY * r[3] * grow, 0, 0, 6.2832); cx.clip();
+      cx.drawImage(inner, ir[0], ir[1], ir[2], ir[3]); cx.restore();
+      const k = ramp(p, p1 - 0.03, p1); if (k > 0) { cx.globalAlpha = k; cx.drawImage(inner, ir[0], ir[1], ir[2], ir[3]); cx.globalAlpha = 1; }
     }
-    // 2 · le jet arrive vers vous, texte géant derrière lui
-    let al = fade(0.105, 0.215);
+    const P = pics;
+    // 1 · dehors : le jet arrive vers vous, texte géant derrière lui
+    let al = fade(-0.2, 0.105);
     if (al > 0 && P.approche2.ok && P.jA.ok) {
-      const t = clamp((p - 0.09) / 0.13), z = lerp(port ? 1.0 : 1.0, port ? 1.5 : 1.35, ease(t));
-      const r = cover(P.approche2, z, 0.5, 0.52, vw / 2, vh * (port ? 0.52 : 0.56));
+      const t = clamp((p + 0.02) / 0.13), z = lerp(1.0, port ? 1.6 : 1.4, ease(t));
+      const r = cover(P.approche2, z, 0.5, 0.52, vw / 2, vh * (port ? 0.55 : 0.58));
       cx.globalAlpha = al; cx.drawImage(P.approche2, r[0], r[1], r[2], r[3]);
       const size = Math.min(vw * (port ? 0.3 : 0.2), 320);
-      giantText('JETBROKER', vh * lerp(0.5, 0.42, t), al * 0.92, size, '#fff');
+      giantText('JETBROKER', vh * lerp(port ? 0.56 : 0.6, port ? 0.5 : 0.5, t), al * 0.94, size, '#fff');
       const bx = 84 / 2000, by = 614 / 1600, bw = 1801 / 2000, bh = 472 / 1600;
       cx.globalAlpha = al; cx.drawImage(P.jA, r[0] + bx * r[2], r[1] + by * r[3], bw * r[2], bh * r[3]);
     }
-    // 3 · page blanche : le jet traverse l'écran, l'écho du mot derrière
-    al = fade(0.215, 0.33);
+    // 2 · page blanche : le jet traverse l'écran, l'écho du mot derrière
+    al = fade(0.105, 0.215);
     if (al > 0 && P.jG.ok) {
-      const t = clamp((p - 0.19) / 0.16);
+      const t = clamp((p - 0.08) / 0.15);
       cx.globalAlpha = al; cx.fillStyle = '#f3f4f5'; cx.fillRect(0, 0, vw, vh);
       const size = Math.min(vw * (port ? 0.26 : 0.17), 300), off = lerp(0.25, -0.25, t) * vw;
       for (let i = 0; i < 4; i++) {
@@ -138,10 +136,17 @@
         cx.restore();
       }
       const jw = vw * (port ? 1.1 : 0.62), jh = jw * P.jG.naturalHeight / P.jG.naturalWidth;
-      const jx = lerp(vw * 1.05, port ? -vw * 0.05 : vw * 0.36, ease(clamp(t * 1.25))), jy = vh * (port ? 0.33 : 0.56) - jh / 2 + Math.sin(t * 6) * 6;
+      const jx = lerp(vw * 1.05, port ? -vw * 0.05 : vw * 0.36, ease(clamp(t * 1.25))), jy = vh * (port ? 0.33 : 0.56) - jh / 2;
       cx.save(); cx.globalAlpha = al * 0.18; cx.filter = 'blur(14px)'; cx.drawImage(P.jG, jx + 30, jy + jh * 0.55, jw, jh * 0.45); cx.restore();
       cx.globalAlpha = al; cx.drawImage(P.jG, jx, jy, jw, jh);
     }
+    // 3 · au sol, on s'approche d'un hublot… et on entre dans la cabine
+    al = fade(0.215, 0.34);
+    if (al > 0 && P.gulf.ok && P.cabine.ok) { cx.globalAlpha = al; portal(P.gulf, 0.5675, 0.635, 0.011, 0.02, P.cabine, 0.215, 0.34, 5.5, 1.3); }
+    // 4–5 · cabines (plans photo)
+    // 6 · PPI dans la cabine, puis sortie par le hublot vers le couchant
+    al = fade(0.585, 0.84);
+    if (al > 0 && P.cuir.ok && P.brume.ok) { cx.globalAlpha = al; portal(P.cuir, 0.765, 0.45, 0.082, 0.15, P.brume, 0.62, 0.84, 4.2, 1.15); }
     SHOTS.forEach((sh) => {
       if (!sh.im.ok || p < sh.a - XF || p > sh.b + XF) return;
       const a2 = fade(sh.a, sh.b);
