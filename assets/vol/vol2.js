@@ -21,24 +21,20 @@
   const labels = [...sec.querySelectorAll('.ppi-l')], comBig = sec.querySelector('[data-combig]');
   const flaps = [...sec.querySelectorAll('[data-flap]')];
 
-  /* ---------- images ---------- */
-  const NA = 120, NB = 120, BASE = sec.dataset.frames || 'assets/vol/';
+  /* ---------- vraies photos, montées en plans ---------- */
   const small = Math.min(screen.width, W.innerWidth) * (W.devicePixelRatio || 1) < 1100 || W.innerWidth < 760;
-  const dir = small ? 'm' : 'd';
-  const A = new Array(NA), B = new Array(NB);
-  const src = (set, i) => `${BASE}${set}-${dir}/${String(i).padStart(4, '0')}.webp`;
-  function load(set, arr, i) { if (arr[i]) return; const im = new Image(); im.decoding = 'async'; im.src = src(set, i); im.onload = () => { im.ok = 1; need = 1; }; arr[i] = im; }
-  // ordre progressif : premières images, puis une sur huit, puis tout
-  load('a', A, 0); load('b', B, 0);
-  const order = [];
-  for (const step of [8, 4, 2, 1]) for (let i = 0; i < 120; i += step) { order.push(['a', A, i]); if (i % 2 === 0) order.push(['b', B, i]); }  // plan B : une image sur deux
-  let oi = 0;
-  (function pump() { let n = 0; while (oi < order.length && n < 6) { const [s, a, i] = order[oi++]; if (!a[i]) { load(s, a, i); n++; } } if (oi < order.length) setTimeout(pump, 120); })();
-  const nearest = (arr, i) => { for (let k = 0; k < 120; k++) { const a = arr[i - k], b = arr[i + k]; if (a && a.ok) return a; if (b && b.ok) return b; } return null; };
-
-  /* ---------- ancres PPI (projetées depuis Blender) ---------- */
-  let ANC = null;
-  fetch(BASE + 'ancres-b.json').then((r) => r.json()).then((j) => { ANC = j; need = 1; }).catch(() => {});
+  const IMG = sec.dataset.img || 'assets/img/';
+  // [photo, début, fin, zoom départ, zoom fin, point x, point y, glissement x]
+  const SHOTS = [
+    ['approche2', -0.1, 0.1, 1.0, 1.45, 0.5, 0.42, 0],
+    ['gulf', 0.08, 0.23, 1.06, 1.22, 0.62, 0.55, -0.04],
+    ['aile', 0.21, 0.34, 1.0, 1.18, 0.5, 0.45, 0.05],
+    ['cabine', 0.32, 0.46, 1.0, 1.3, 0.5, 0.45, 0],
+    ['cabine2', 0.44, 0.6, 1.05, 1.25, 0.5, 0.5, 0.04],
+    ['falcon-c', 0.58, 0.83, 1.0, 1.3, 0.55, 0.42, -0.03],
+    ['brume', 0.81, 1.1, 1.0, 1.25, 0.6, 0.45, 0],
+  ].map((x) => { const im = new Image(); im.decoding = 'async'; im.src = IMG + x[0] + (small ? '-m' : '') + '.jpg'; im.onload = () => { im.ok = 1; need = 1; }; return { im, a: x[1], b: x[2], z0: x[3], z1: x[4], fx: x[5], fy: x[6], dx: x[7] }; });
+  W.__volReady = () => SHOTS.every((s) => s.im.ok);
 
   /* ---------- géométrie de dessin ---------- */
   let vw = 0, vh = 0, dpr = 1;
@@ -78,7 +74,7 @@
     last = p; need = 0;
 
     // ciel → blanc
-    const white = ramp(p, 0.39, 0.45);
+    const white = 1;
     if (sky) { sky.style.opacity = (1 - white).toFixed(3); sky.style.transform = `translate3d(${(-p * 6).toFixed(2)}%, ${(p * 4).toFixed(2)}%, 0) scale(${(1.12 + p * 0.25).toFixed(4)})`; }
     stage.style.setProperty('--veil', (1 - ramp(p, 0, 0.1)).toFixed(3));
     if (giant) { const k = ramp(p, 0, 0.1); giant.style.opacity = (1 - k).toFixed(3); giant.style.transform = `translate3d(0,${(k * 8).toFixed(2)}vh,0) scale(${(1 + k * 0.12).toFixed(3)})`; }
@@ -86,11 +82,17 @@
 
     // images
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh);
-    const ka = clamp(p / 0.4) * (NA - 1), kb = clamp((p - 0.42) / 0.38) * (NB - 1);
-    const xa = 1 - ramp(p, 0.4, 0.44);
-    const zoomEnd = 1 + ramp(p, 0.82, 1) * 0.06;
-    if (xa > 0.001) { const im = nearest(A, Math.round(ka)); if (im) { const k2 = ramp(p, 0.16, 0.38), r = rect('a', 1 - 0.2 * k2, 0.1 * k2); cx.globalAlpha = xa; cx.drawImage(im, r[0], r[1], r[2], r[3]); } }
-    if (p > 0.39) { const im = nearest(B, Math.round(kb)); if (im) { const r = rect('b', zoomEnd); cx.globalAlpha = (1 - xa) * (1 - 0.88 * ramp(p, 0.81, 0.86)); cx.drawImage(im, r[0], r[1], r[2], r[3]); } }
+    const XF = 0.025;
+    SHOTS.forEach((sh) => {
+      if (!sh.im.ok || p < sh.a - XF || p > sh.b + XF) return;
+      const al = clamp((p - (sh.a - XF)) / (2 * XF)) * (1 - clamp((p - (sh.b - XF)) / (2 * XF)));
+      const t = clamp((p - sh.a) / (sh.b - sh.a));
+      const z = lerp(sh.z0, sh.z1, ease(t)), iw = sh.im.naturalWidth, ih = sh.im.naturalHeight;
+      const sc = Math.max(vw / iw, vh / ih) * z, w = iw * sc, h = ih * sc;
+      let x = vw / 2 - (sh.fx + sh.dx * (t - 0.5)) * w + (0.5 * w - vw / 2) * 0, y = vh / 2 - sh.fy * h;
+      x = Math.min(0, Math.max(vw - w, x)); y = Math.min(0, Math.max(vh - h, y));
+      cx.globalAlpha = Math.min(1, al); cx.drawImage(sh.im, x, y, w, h);
+    });
     cx.globalAlpha = 1;
 
     // chapitres
@@ -114,17 +116,6 @@
     // PPI
     const deduct = ramp(p, 0.7, 0.73) * 120000;
     if (price) price.textContent = (fmt(17200000 - deduct)) + ' $';
-    if (ANC) {
-      const f = ANC[Math.round(clamp(kb, 0, NB - 1))], r = rect('b', zoomEnd);
-      labels.forEach((el, i) => {
-        const a = f[el.dataset.a]; if (!a) return;
-        const x = r[0] + a[0] * r[2], y = r[1] + a[1] * r[3];
-        const o = clamp((p - (0.655 + i * 0.022)) / 0.02) * (1 - ramp(p, 0.79, 0.82));
-        el.style.opacity = o.toFixed(3); el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
-        el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
-        el.classList.toggle('ok', p > 0.665 + i * 0.022);
-      });
-    }
     // palettes
     if (!flapped && p > 0.23 && p < 0.33) { flapped = true; flaps.forEach((f) => flap(f, f.dataset.flap)); }
     if (p < 0.2 || p > 0.36) flapped = false;
@@ -132,7 +123,6 @@
   function loop() { if (raf) return; const tick = () => { raf = 0; frame(); if (visible) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); }
   size(); W.addEventListener('resize', size); frame(); loop();
   if (FILM) W.__frame = () => { need = 1; frame(); };
-  W.__volReady = () => { const all = (arr, st) => arr.every((im, i) => i % st || (im && im.ok)); return A.length && [...Array(120).keys()].every((i) => A[i] && A[i].ok) && [...Array(60).keys()].every((i) => B[i * 2] && B[i * 2].ok); };
 
   /* =========================================================
      écho final, photos qui respirent, apparitions
