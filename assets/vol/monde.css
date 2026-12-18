@@ -1,0 +1,34 @@
+/* JetBroker Academy · globe des routes + tableau des départs */
+.monde{position:relative;height:320vh;background:#f4f5f6}
+.monde-stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.monde canvas{position:absolute;inset:0;width:100%;height:100%}
+.monde-txt{position:absolute;left:var(--pad);top:max(120px,16vh);max-width:min(440px,38vw);z-index:2;color:var(--ink)}
+.monde-txt h2{font-weight:300;font-size:clamp(28px,3vw,44px);line-height:1.12;letter-spacing:-.02em;margin:18px 0 36px}
+.monde-kpi{display:grid;gap:22px;margin:0}
+.monde-kpi div{border-top:1px solid rgba(28,31,35,.16);padding-top:12px}
+.monde-kpi dt{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.monde-kpi dd{margin:6px 0 0;font-size:clamp(28px,2.6vw,40px);font-weight:300;letter-spacing:-.02em}
+.monde-route{position:absolute;right:var(--pad);top:max(120px,16vh);z-index:2;background:#fff;padding:22px 26px;min-width:220px;box-shadow:0 30px 80px -30px rgba(12,28,52,.3);display:grid;gap:8px}
+.monde-route b{font-weight:300;font-size:34px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.monde-route i{font-style:normal;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.monde-echo{position:absolute;left:0;right:0;bottom:-4vh;text-align:center;font-weight:500;font-size:min(24vw,360px);letter-spacing:-.05em;line-height:.8;color:transparent;-webkit-text-stroke:1px rgba(28,31,35,.22);pointer-events:none;white-space:nowrap;z-index:1}
+.dep{background:#fff;padding:clamp(80px,14vh,160px) var(--pad)}
+.dep-in{max-width:1180px;margin:0 auto}
+.dep h2{font-weight:300;font-size:clamp(28px,3.2vw,48px);letter-spacing:-.02em;margin:16px 0 44px}
+.dep-t{background:#16181b;color:#f2f2f0;padding:18px 22px 10px;box-shadow:0 40px 90px -40px rgba(12,28,52,.5);overflow-x:auto}
+.dep-h,.dep-r{display:grid;grid-template-columns:1fr 2.5fr 1.6fr 1.4fr .7fr;gap:14px;align-items:center;min-width:820px}
+.dep-h{font-size:10.5px;letter-spacing:.28em;text-transform:uppercase;color:#8a8f96;padding-bottom:12px;border-bottom:1px solid #2b2e33}
+.dep-r{padding:12px 0;border-bottom:1px solid #24272b}
+.dep-r span{display:flex;gap:3px;min-height:30px}
+.dep-r b{display:inline-grid;place-items:center;width:22px;height:30px;background:#222529;border-radius:2px;font:500 17px/1 "Inter Tight",ui-monospace,monospace;color:#f4f4f2;position:relative;box-shadow:inset 0 -1px 0 #000}
+.dep-r b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.55)}
+.dep-r b.sp{background:transparent;box-shadow:none}
+.dep-r.ok span:nth-child(4) b{color:#7fd69a}
+.dep-n{font-size:13px;color:var(--mute);margin-top:22px}
+@media (max-width:760px){
+  .monde-txt{max-width:none;right:var(--pad);top:96px}
+  .monde-txt h2{font-size:26px;margin:12px 0 18px}
+  .monde-kpi{grid-template-columns:repeat(3,1fr);gap:10px}.monde-kpi dd{font-size:22px}.monde-kpi dt{font-size:9px;letter-spacing:.16em}
+  .monde-route{right:auto;left:var(--pad);top:auto;bottom:16vh;padding:14px 18px}.monde-route b{font-size:24px}
+  .dep-r b{width:17px;height:24px;font-size:13px}.dep-r span{min-height:24px}
+}
