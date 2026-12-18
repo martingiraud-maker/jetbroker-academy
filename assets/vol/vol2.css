@@ -130,3 +130,6 @@ body.vol-top .geo{opacity:0}
  linear-gradient(#fff,#fff) 0 100%/22px 1px no-repeat,linear-gradient(#fff,#fff) 0 100%/1px 22px no-repeat,
  linear-gradient(#fff,#fff) 100% 100%/22px 1px no-repeat,linear-gradient(#fff,#fff) 100% 100%/1px 22px no-repeat;opacity:.7}
 @media (max-width:760px){.geo{left:var(--pad);right:auto;top:84px;font-size:9px;letter-spacing:.18em}}
+
+/* plus d'étiquette technique ni de coins de visée */
+.vol .geo{display:none!important}.vol-stage::after{display:none!important}

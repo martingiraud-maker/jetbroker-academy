@@ -27,15 +27,15 @@
   // [plan, début, fin, zoom départ, zoom fin, repère affiché]
   // [plan, début, fin, nb d'images, zoom départ, zoom fin, repère] : chaque plan occupe une part du défilement proportionnelle à sa durée réelle → vitesse constante
   const CLIPS = [
-    ['hero', -0.02, 0.1335, 210, 1.0, 1.0, 'DÉCOLLAGE · PISTE 21 · 46°N'],
-    ['mandat', 0.1335, 0.2323, 135, 1.0, 1.03, 'MANDAT EXCLUSIF · 90 JOURS'],
-    ['acheteur', 0.2323, 0.331, 135, 1.0, 1.02, 'FAMILY OFFICE · GENÈVE · 46°12′N 6°09′E'],
-    ['stairs', 0.331, 0.4297, 135, 1.0, 1.03, 'VISITE DE L’AVION · J+12'],
-    ['loi', 0.4297, 0.5394, 150, 1.0, 1.02, 'LOI · 17,2 M$ · ESCROW 500 000 $'],
-    ['apa', 0.5394, 0.649, 150, 1.0, 1.02, 'APA · VERSION 14 · SIGNÉ'],
-    ['ppi1', 0.649, 0.7587, 150, 1.0, 1.03, 'PPI · MOTEURS · CELLULE · AVIONIQUE'],
-    ['hublot', 0.7587, 0.8684, 150, 1.0, 1.02, 'CLOSING · FL450'],
-    ['ciel', 0.8684, 1.0, 180, 1.0, 1.03, 'COMMISSION VERSÉE · J+71'],
+    ['hero', -0.02, 0.1335, 210, 1.0, 1.04, 'DÉCOLLAGE · PISTE 21 · 46°N'],
+    ['mandat', 0.1335, 0.2323, 135, 1.02, 1.07, 'MANDAT EXCLUSIF · 90 JOURS'],
+    ['acheteur', 0.2323, 0.331, 1, 1.01, 1.1, 'FAMILY OFFICE · GENÈVE · 46°12′N 6°09′E'],
+    ['stairs', 0.331, 0.4297, 135, 1.02, 1.07, 'VISITE DE L’AVION · J+12'],
+    ['loi', 0.4297, 0.5394, 150, 1.02, 1.06, 'LOI · 17,2 M$ · ESCROW 500 000 $'],
+    ['apa', 0.5394, 0.649, 150, 1.02, 1.06, 'APA · VERSION 14 · SIGNÉ'],
+    ['ppi1', 0.649, 0.7587, 150, 1.01, 1.07, 'PPI · MOTEURS · CELLULE · AVIONIQUE'],
+    ['hublot', 0.7587, 0.8684, 1, 1.01, 1.11, 'CLOSING · FL450'],
+    ['ciel', 0.8684, 1.0, 180, 1.01, 1.07, 'COMMISSION VERSÉE · J+71'],
   ].map(([n, a, b, nf, z0, z1, geo]) => ({ n, a, b, nf, z0, z1, geo, f: new Array(nf) }));
   const geoEl = sec.querySelector('[data-geo]');
   function ld(c, i) { if (c.f[i]) return; const im = new Image(); im.decoding = 'async'; im.src = `${VB}${c.n}-${SET}/${String(i + 1).padStart(3, '0')}.webp`; im.onload = () => { im.ok = 1; need = 1; }; c.f[i] = im; }
@@ -61,12 +61,16 @@
 
   /* ---------- géométrie de dessin ---------- */
   // iPhone : plan large. L'image entière en largeur, posée sur un fond flouté de la même image, bords fondus.
-  const bc = d.createElement('canvas'), bx = bc.getContext('2d'), fc = d.createElement('canvas'), fx = fc.getContext('2d');
+  const hc = d.createElement('canvas'), hx = hc.getContext('2d'), bc = d.createElement('canvas'), bx = bc.getContext('2d'), fc = d.createElement('canvas'), fx = fc.getContext('2d');
   function wide(im, z) {
     const iw = im.naturalWidth, ih = im.naturalHeight;
     if (!(vw / vh < 0.9 && iw / ih > (vw / vh) * 1.3)) return false;
+    // fond flou stable : réduction par paliers (moyenne de toute l'image, sans scintillement)
     const bw = 16, bh = Math.round(16 * vh / vw); if (bc.width !== bw || bc.height !== bh) { bc.width = bw; bc.height = bh; }
-    const k = Math.max(bw / iw, bh / ih); bx.drawImage(im, (bw - iw * k) / 2, (bh - ih * k) / 2, iw * k, ih * k);
+    let sw = 256, sh = Math.round(256 * vh / vw); if (hc.width !== sw || hc.height !== sh) { hc.width = sw; hc.height = sh; }
+    const k = Math.max(sw / iw, sh / ih); hx.imageSmoothingQuality = 'high'; hx.drawImage(im, (sw - iw * k) / 2, (sh - ih * k) / 2, iw * k, ih * k);
+    while (sw > bw * 2) { const nw = sw >> 1, nh = Math.max(bh, sh >> 1); hx.drawImage(hc, 0, 0, sw, sh, 0, 0, nw, nh); sw = nw; sh = nh; }
+    bx.clearRect(0, 0, bw, bh); bx.drawImage(hc, 0, 0, sw, sh, 0, 0, bw, bh);
     cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(bc, -vw * 0.08, -vh * 0.08, vw * 1.16, vh * 1.16);
     const fh = Math.round(vw * ih / iw), W2 = Math.round(vw * dpr), H2 = Math.round(fh * dpr);
     if (fc.width !== W2 || fc.height !== H2) { fc.width = W2; fc.height = H2; }
@@ -123,16 +127,19 @@
     // images
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh);
     // plans vidéo, avec un « whip » (flou de filé) entre deux plans
-    const XW = 0.011;
+    const XW = 0.014;
     CLIPS.forEach((c, ci) => {
       if (p < c.a - XW || p > c.b + XW) return;
-      const t = clamp((p - c.a) / (c.b - c.a)), im = near(c, Math.round(t * (c.nf - 1))); if (!im) return;
-      const inA = ci === 0 ? 1 : ease(clamp((p - (c.a - XW)) / (2 * XW))), outA = ci === CLIPS.length - 1 ? 1 : 1 - ease(clamp((p - (c.b - XW)) / (2 * XW)));
-      const al = inA;   // le plan entrant se pose sur le précédent, sans creux de lumière
-      const z = lerp(c.z0, c.z1, t) + 0.02 * (1 - inA), r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
-      if (geoEl && p >= c.a && p < c.b && geoEl.textContent !== c.geo) geoEl.textContent = c.geo;
-      if (geoEl) geoEl.parentNode.style.opacity = (vw / vh < 0.9 && p > 0.81) ? '0' : '';
+      // tz continue pendant les fondus : la caméra ne s'arrête jamais
+      const tz = (p - c.a) / (c.b - c.a), t = clamp(tz), fi = t * (c.nf - 1), i0 = Math.floor(fi), fr = fi - i0;
+      const im = near(c, i0); if (!im) return;
+      const im1 = fr > 0.02 && i0 + 1 < c.nf ? c.f[i0 + 1] : null;
+      const al = ci === 0 ? 1 : ease(clamp((p - (c.a - XW)) / (2 * XW)));
+      const z = c.z0 + (c.z1 - c.z0) * tz, r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
       cx.globalAlpha = al; if (!wide(im, z)) cx.drawImage(im, r[0], r[1], r[2], r[3]);
+      // image intermédiaire : fondu entre deux images voisines, pour un mouvement continu
+      if (im1 && im1.ok) { cx.globalAlpha = al * fr; if (!wide(im1, z)) cx.drawImage(im1, r[0], r[1], r[2], r[3]); }
+      cx.globalAlpha = al;
       if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.75 : 0.68), al * 0.9 * (1 - ramp(p, 0.09, 0.125)), Math.min(vw * 0.2, 320), '#fff');
     });
     cx.globalAlpha = 1;

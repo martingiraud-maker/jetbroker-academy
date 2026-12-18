@@ -9,8 +9,8 @@
     const rEl = sec.querySelector('[data-route]'), rN = sec.querySelector('[data-route-n]'), echo = sec.querySelector('.monde-echo');
     let land = null, vw = 0, vh = 0, dpr = 1, last = -1, raf = 0;
     fetch('assets/vol/land.json').then((r) => r.json()).then((a) => { land = []; for (let i = 0; i < a.length; i += 2) land.push(vec(a[i], a[i + 1])); last = -1; });
-    const C = { LIS: [-9.1, 38.7], GVA: [6.1, 46.2], NYC: [-74, 40.7], LON: [-0.1, 51.5], GRU: [-46.6, -23.5], HKG: [114.2, 22.3], SIN: [103.8, 1.35] };
-    const R = [['LIS', 'GVA', 'Family office · Genève'], ['LON', 'NYC', 'Fonds · New York'], ['GVA', 'GRU', 'Industriel · São Paulo'], ['NYC', 'HKG', 'Holding · Hong Kong'], ['LIS', 'SIN', 'Closing · Singapour']];
+    const C = { 'Lisbonne': [-9.1, 38.7], 'Genève': [6.1, 46.2], 'New York': [-74, 40.7], 'Londres': [-0.1, 51.5], 'São Paulo': [-46.6, -23.5], 'Hong Kong': [114.2, 22.3], 'Singapour': [103.8, 1.35] };
+    const R = [['Lisbonne', 'Genève', 'L\'acheteur est à Genève'], ['Londres', 'New York', 'L\'acheteur est à New York'], ['Genève', 'São Paulo', 'L\'acheteur est à São Paulo'], ['New York', 'Hong Kong', 'L\'acheteur est à Hong Kong'], ['Lisbonne', 'Singapour', 'Vendu, acheteur à Singapour']];
     function vec(lat, lon) { const a = lat * Math.PI / 180, o = lon * Math.PI / 180; return [Math.cos(a) * Math.cos(o), Math.cos(a) * Math.sin(o), Math.sin(a)]; }
     const cv3 = (c) => vec(c[1], c[0]);
     function slerp(a, b, t) { const dt = clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1), om = Math.acos(dt), so = Math.sin(om) || 1; const k1 = Math.sin((1 - t) * om) / so, k2 = Math.sin(t * om) / so; return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2]; }
