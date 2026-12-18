@@ -23,10 +23,21 @@
 
   /* ---------- vraies vidéos d'aviation, lues image par image au défilement ---------- */
   const small = Math.min(screen.width, W.innerWidth) * (W.devicePixelRatio || 1) < 1100 || W.innerWidth < 760;
-  const SET = (W.innerWidth / W.innerHeight < 0.9) ? 'm' : 'd', NF = 60, VB = 'assets/vol/v/';
-  // [plan, début, fin] en progression du défilement
-  const CLIPS = [['ciel', -0.02, 0.1], ['mandat', 0.1, 0.22], ['acheteur', 0.22, 0.335], ['loi', 0.335, 0.455], ['apa', 0.455, 0.6], ['ppi', 0.6, 0.82], ['closing', 0.82, 1.0]]
-    .map(([n, a, b]) => ({ n, a, b, f: new Array(NF) }));
+  const SET = (W.innerWidth / W.innerHeight < 0.9) ? 'm' : 'd', NF = 72, VB = 'assets/vol/v/';
+  // [plan, début, fin, zoom départ, zoom fin, repère affiché]
+  const CLIPS = [
+    ['hero', -0.02, 0.1, 1.0, 1.08, 'GULFSTREAM · LISBONNE · 38°46′N 9°08′W'],
+    ['mandat', 0.1, 0.2, 1.02, 1.1, 'MANDAT EXCLUSIF · 90 JOURS'],
+    ['acheteur', 0.2, 0.28, 1.0, 1.12, 'FAMILY OFFICE · GENÈVE · 46°12′N 6°09′E'],
+    ['stairs', 0.28, 0.345, 1.0, 1.35, 'VISITE DE L’AVION · J+12'],
+    ['loi', 0.345, 0.455, 1.02, 1.1, 'LOI · 17,2 M$ · ESCROW 500 000 $'],
+    ['apa', 0.455, 0.58, 1.02, 1.1, 'APA · VERSION 14 · SIGNÉ'],
+    ['ppi1', 0.58, 0.7, 1.0, 1.15, 'PPI · MOTEURS · 2/5'],
+    ['ppi2', 0.7, 0.8, 1.0, 1.1, 'PPI · CELLULE · 4/5'],
+    ['hublot', 0.8, 0.885, 1.0, 2.4, 'CLOSING · FL450'],
+    ['ciel', 0.885, 1.0, 1.0, 1.12, 'COMMISSION VERSÉE · J+71'],
+  ].map(([n, a, b, z0, z1, geo]) => ({ n, a, b, z0, z1, geo, f: new Array(NF) }));
+  const geoEl = sec.querySelector('[data-geo]');
   function ld(c, i) { if (c.f[i]) return; const im = new Image(); im.decoding = 'async'; im.src = `${VB}${c.n}-${SET}/${String(i + 1).padStart(3, '0')}.webp`; im.onload = () => { im.ok = 1; need = 1; }; c.f[i] = im; }
   CLIPS.forEach((c) => ld(c, 0));
   const queue = []; for (const st of [12, 4, 2, 1]) CLIPS.forEach((c) => { for (let i = 0; i < NF; i += st) queue.push([c, i]); });
@@ -101,12 +112,15 @@
       const inA = clamp((p - (c.a - XW)) / (2 * XW)), outA = 1 - clamp((p - (c.b - XW)) / (2 * XW));
       const al = ci === 0 ? outA : Math.min(inA, outA);
       const edge = ci === 0 ? 1 - outA : Math.min(1 - inA, 1 - outA) * 2;   // 0 au centre du plan, 1 au raccord
-      const z = 1.02 + 0.06 * t + 0.12 * edge, r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
+      const z = lerp(c.z0, c.z1, ease(t)) + 0.12 * edge, r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
+      if (geoEl && p >= c.a && p < c.b && geoEl.textContent !== c.geo) geoEl.textContent = c.geo;
       const dir = p < (c.a + c.b) / 2 ? -1 : 1, smear = edge * vw * 0.06;
       if (edge > 0.05) {
         for (let k = 0; k < 5; k++) { cx.globalAlpha = al * 0.22; cx.drawImage(im, r[0] + dir * smear * (k - 2) / 2, r[1], r[2], r[3]); }
-      } else { cx.globalAlpha = al; cx.drawImage(im, r[0], r[1], r[2], r[3]); }
-      if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.62 : 0.66), al * 0.85 * (1 - ramp(p, 0.06, 0.1)), Math.min(vw * 0.2, 320), '#fff');
+      } else {
+        cx.globalAlpha = al; cx.drawImage(im, r[0], r[1], r[2], r[3]);
+      }
+      if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.62 : 0.68), al * 0.9 * (1 - ramp(p, 0.06, 0.1)), Math.min(vw * 0.2, 320), '#fff');
     });
     cx.globalAlpha = 1;
 

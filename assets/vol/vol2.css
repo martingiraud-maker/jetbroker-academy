@@ -119,3 +119,14 @@ body.has-vol .mcta{display:none}
 @media (prefers-reduced-motion:reduce){.cue i::after{animation:none}.js .up-in,.offers.up-in .offer{opacity:1;transform:none}}
 .ppi-ls{display:none!important}.vol-stage{background:#1c1f23}
 .giant{display:none!important}
+/* repère façon instrument de bord */
+.geo{position:absolute;right:var(--pad);top:calc(var(--nav-h,72px) + 22px);z-index:3;display:flex;align-items:center;gap:10px;font:500 10.5px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.26em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.35);pointer-events:none}
+.geo i{width:7px;height:7px;border-radius:50%;background:#7fd69a;box-shadow:0 0 0 4px rgba(127,214,154,.25);animation:geo 1.6s ease-in-out infinite}
+@keyframes geo{50%{box-shadow:0 0 0 8px rgba(127,214,154,0)}}
+body.vol-top .geo{opacity:0}
+.vol-stage::after{content:"";position:absolute;inset:16px;z-index:2;pointer-events:none;background:
+ linear-gradient(#fff,#fff) 0 0/22px 1px no-repeat,linear-gradient(#fff,#fff) 0 0/1px 22px no-repeat,
+ linear-gradient(#fff,#fff) 100% 0/22px 1px no-repeat,linear-gradient(#fff,#fff) 100% 0/1px 22px no-repeat,
+ linear-gradient(#fff,#fff) 0 100%/22px 1px no-repeat,linear-gradient(#fff,#fff) 0 100%/1px 22px no-repeat,
+ linear-gradient(#fff,#fff) 100% 100%/22px 1px no-repeat,linear-gradient(#fff,#fff) 100% 100%/1px 22px no-repeat;opacity:.7}
+@media (max-width:760px){.geo{left:var(--pad);right:auto;top:84px;font-size:9px;letter-spacing:.18em}}
