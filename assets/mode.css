@@ -1,0 +1,9 @@
+/* Interrupteur Mode 3D / Classique */
+.mode{display:inline-flex;align-items:center;gap:10px;background:none;border:0;padding:0;color:inherit;cursor:pointer;font:500 11.5px/1 "Inter Tight",system-ui,sans-serif;letter-spacing:.3em;text-transform:uppercase}
+.mode i{position:relative;width:34px;height:18px;border-radius:18px;border:1px solid currentColor;opacity:.92;transition:background .3s}
+.mode i::after{content:"";position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;background:currentColor;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mode.on i::after{transform:translateX(16px)}
+.mode.on i{background:rgba(127,214,154,.28)}
+.mode:focus-visible{outline:1px solid currentColor;outline-offset:6px}
+.mode.m{display:none}
+@media (max-width:1080px){.mode.m{display:inline-flex;position:absolute;left:var(--pad);top:50%;transform:translateY(-50%);gap:7px;letter-spacing:.2em;font-size:10.5px}.mode.m i{width:30px;height:16px}.mode.m i::after{width:8px;height:8px}.mode.m.on i::after{transform:translateX(14px)}}

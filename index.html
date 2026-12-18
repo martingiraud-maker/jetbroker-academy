@@ -12,6 +12,9 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/inter-tight-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/mode.css">
+<script>try{if(localStorage.getItem('jbaMode')==='classique'&&!/[?&]film/.test(location.search))location.replace('classique.html'+location.hash)}catch(e){}</script>
+
 <link rel="stylesheet" href="assets/vol/vol2.css">
 <link rel="stylesheet" href="assets/vol/monde.css">
 <link rel="preload" href="assets/img/nu2.jpg" as="image" imagesrcset="assets/img/nu2-m.jpg 960w, assets/img/nu2.jpg 2000w" imagesizes="100vw">
@@ -160,7 +163,7 @@
   </form>
 </dialog>
 <dialog class="player" id="player" aria-label="Lecteur vidéo"><button class="x" aria-label="Fermer">✕</button><video controls playsinline preload="none"></video></dialog>
-<script src="assets/config.js"></script><script src="assets/site.js"></script>
+<script src="assets/config.js"></script><script src="assets/site.js"></script><script src="assets/mode.js"></script>
 <script src="assets/vol/vol2.js" defer></script>
 <script src="assets/vol/monde.js" defer></script>
 </body>
