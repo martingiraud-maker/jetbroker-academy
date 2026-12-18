@@ -27,16 +27,15 @@
   // [plan, début, fin, zoom départ, zoom fin, repère affiché]
   // [plan, début, fin, nb d'images, zoom départ, zoom fin, repère] : chaque plan occupe une part du défilement proportionnelle à sa durée réelle → vitesse constante
   const CLIPS = [
-    ['hero', -0.02, 0.0867, 105, 1.0, 1.06, 'GULFSTREAM · LISBONNE · 38°46′N 9°08′W'],
-    ['mandat', 0.0867, 0.1935, 105, 1.02, 1.08, 'MANDAT EXCLUSIF · 90 JOURS'],
-    ['acheteur', 0.1935, 0.2666, 72, 1.0, 1.08, 'FAMILY OFFICE · GENÈVE · 46°12′N 6°09′E'],
-    ['stairs', 0.2666, 0.3596, 92, 1.0, 1.25, 'VISITE DE L’AVION · J+12'],
-    ['loi', 0.3596, 0.4664, 105, 1.02, 1.08, 'LOI · 17,2 M$ · ESCROW 500 000 $'],
-    ['apa', 0.4664, 0.5731, 105, 1.02, 1.08, 'APA · VERSION 14 · SIGNÉ'],
-    ['ppi1', 0.5731, 0.6798, 105, 1.0, 1.1, 'PPI · MOTEURS · 2/5'],
-    ['ppi2', 0.6798, 0.7865, 105, 1.0, 1.08, 'PPI · CELLULE · 4/5'],
-    ['hublot', 0.7865, 0.8933, 105, 1.0, 1.7, 'CLOSING · FL450'],
-    ['ciel', 0.8933, 1.0, 105, 1.0, 1.1, 'COMMISSION VERSÉE · J+71'],
+    ['hero', -0.02, 0.1212, 128, 1.0, 1.0, 'DÉCOLLAGE · PISTE 21 · 46°N'],
+    ['mandat', 0.1212, 0.2375, 105, 1.0, 1.03, 'MANDAT EXCLUSIF · 90 JOURS'],
+    ['acheteur', 0.2375, 0.3172, 72, 1.0, 1.02, 'FAMILY OFFICE · GENÈVE · 46°12′N 6°09′E'],
+    ['stairs', 0.3172, 0.4186, 92, 1.0, 1.03, 'VISITE DE L’AVION · J+12'],
+    ['loi', 0.4186, 0.5349, 105, 1.0, 1.02, 'LOI · 17,2 M$ · ESCROW 500 000 $'],
+    ['apa', 0.5349, 0.6511, 105, 1.0, 1.02, 'APA · VERSION 14 · SIGNÉ'],
+    ['ppi1', 0.6511, 0.7674, 105, 1.0, 1.03, 'PPI · MOTEURS · CELLULE · AVIONIQUE'],
+    ['hublot', 0.7674, 0.8837, 105, 1.0, 1.02, 'CLOSING · FL450'],
+    ['ciel', 0.8837, 1.0, 105, 1.0, 1.03, 'COMMISSION VERSÉE · J+71'],
   ].map(([n, a, b, nf, z0, z1, geo]) => ({ n, a, b, nf, z0, z1, geo, f: new Array(nf) }));
   const geoEl = sec.querySelector('[data-geo]');
   function ld(c, i) { if (c.f[i]) return; const im = new Image(); im.decoding = 'async'; im.src = `${VB}${c.n}-${SET}/${String(i + 1).padStart(3, '0')}.webp`; im.onload = () => { im.ok = 1; need = 1; }; c.f[i] = im; }
@@ -60,6 +59,23 @@
   }
 
   /* ---------- géométrie de dessin ---------- */
+  // iPhone : plan large. L'image entière en largeur, posée sur un fond flouté de la même image, bords fondus.
+  const bc = d.createElement('canvas'), bx = bc.getContext('2d'), fc = d.createElement('canvas'), fx = fc.getContext('2d');
+  function wide(im, z) {
+    const iw = im.naturalWidth, ih = im.naturalHeight;
+    if (!(vw / vh < 0.9 && iw / ih > (vw / vh) * 1.3)) return false;
+    const bw = 16, bh = Math.round(16 * vh / vw); if (bc.width !== bw || bc.height !== bh) { bc.width = bw; bc.height = bh; }
+    const k = Math.max(bw / iw, bh / ih); bx.drawImage(im, (bw - iw * k) / 2, (bh - ih * k) / 2, iw * k, ih * k);
+    cx.imageSmoothingEnabled = true; cx.imageSmoothingQuality = 'high'; cx.drawImage(bc, -vw * 0.08, -vh * 0.08, vw * 1.16, vh * 1.16);
+    const fh = Math.round(vw * ih / iw), W2 = Math.round(vw * dpr), H2 = Math.round(fh * dpr);
+    if (fc.width !== W2 || fc.height !== H2) { fc.width = W2; fc.height = H2; }
+    fx.globalCompositeOperation = 'source-over'; fx.clearRect(0, 0, W2, H2);
+    const w = W2 * z, h = H2 * z; fx.drawImage(im, (W2 - w) / 2, (H2 - h) / 2, w, h);
+    const g = fx.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.1, '#000'); g.addColorStop(0.9, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    fx.globalCompositeOperation = 'destination-in'; fx.fillStyle = g; fx.fillRect(0, 0, W2, H2);
+    cx.drawImage(fc, 0, Math.max(50, (vh - fh) * 0.16), vw, fh);
+    return true;
+  }
   let vw = 0, vh = 0, dpr = 1;
   function size() {
     dpr = Math.min(W.devicePixelRatio || 1, 2); vw = stage.clientWidth; vh = stage.clientHeight;
@@ -112,10 +128,10 @@
       const t = clamp((p - c.a) / (c.b - c.a)), im = near(c, Math.round(t * (c.nf - 1))); if (!im) return;
       const inA = ci === 0 ? 1 : ease(clamp((p - (c.a - XW)) / (2 * XW))), outA = ci === CLIPS.length - 1 ? 1 : 1 - ease(clamp((p - (c.b - XW)) / (2 * XW)));
       const al = inA;   // le plan entrant se pose sur le précédent, sans creux de lumière
-      const z = lerp(c.z0, c.z1, t) + 0.04 * (1 - inA), r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
+      const z = lerp(c.z0, c.z1, t) + 0.02 * (1 - inA), r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
       if (geoEl && p >= c.a && p < c.b && geoEl.textContent !== c.geo) geoEl.textContent = c.geo;
-      cx.globalAlpha = al; cx.drawImage(im, r[0], r[1], r[2], r[3]);
-      if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.62 : 0.68), al * 0.9 * (1 - ramp(p, 0.06, 0.1)), Math.min(vw * 0.2, 320), '#fff');
+      cx.globalAlpha = al; if (!wide(im, z)) cx.drawImage(im, r[0], r[1], r[2], r[3]);
+      if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.5 : 0.68), al * 0.9 * (1 - ramp(p, 0.075, 0.115)), Math.min(vw * 0.2, 320), '#fff');
     });
     cx.globalAlpha = 1;
 
@@ -127,7 +143,7 @@
       c.style.transform = `translate3d(0,${((1 - o) * (p < (a + e) / 2 ? 30 : -30)).toFixed(1)}px,0)`;
     });
     // suivi du dossier
-    const steps = [0.09, 0.2, 0.36, 0.47, 0.58, 0.82];
+    const steps = [0.125, 0.24, 0.42, 0.535, 0.655, 0.82];
     let si = -1; steps.forEach((s, i) => { if (p >= s) si = i; });
     hudSteps.forEach((li, i) => { li.classList.toggle('on', i === si); li.classList.toggle('done', i < si); });
     if (hud) { const o = win(p, 0.07, 0.1, 1.5, 1.6); hud.style.opacity = o.toFixed(3); hud.style.visibility = o < 0.01 ? 'hidden' : 'visible'; }
@@ -135,13 +151,13 @@
     if (hudCom) hudCom.textContent = com > 0 ? fmt(com) + ' $' : '0 $';
     if (comBig) comBig.textContent = fmt(com) + ' $';
     // signature de la LOI
-    if (sig) { const L = sig.getTotalLength ? sig.getTotalLength() : 600; sig.style.strokeDasharray = L; sig.style.strokeDashoffset = (L * (1 - ramp(p, 0.385, 0.44))).toFixed(1); }
-    if (apaV) apaV.textContent = String(1 + Math.round(13 * ramp(p, 0.49, 0.56)));
+    if (sig) { const L = sig.getTotalLength ? sig.getTotalLength() : 600; sig.style.strokeDasharray = L; sig.style.strokeDashoffset = (L * (1 - ramp(p, 0.445, 0.51))).toFixed(1); }
+    if (apaV) apaV.textContent = String(1 + Math.round(13 * ramp(p, 0.555, 0.635)));
     // PPI
-    const deduct = ramp(p, 0.7, 0.73) * 120000;
+    const deduct = ramp(p, 0.72, 0.75) * 120000;
     if (price) price.textContent = (fmt(17200000 - deduct)) + ' $';
     // palettes
-    if (!flapped && p > 0.23 && p < 0.33) { flapped = true; flaps.forEach((f) => flap(f, f.dataset.flap)); }
+    if (!flapped && p > 0.26 && p < 0.37) { flapped = true; flaps.forEach((f) => flap(f, f.dataset.flap)); }
     if (p < 0.2 || p > 0.36) flapped = false;
   }
   function loop() { if (raf) return; const tick = () => { raf = 0; frame(); if (visible) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); }
