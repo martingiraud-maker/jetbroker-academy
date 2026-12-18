@@ -54,7 +54,8 @@
     cx.save(); cx.globalAlpha = alpha; cx.font = `500 ${size}px "Inter Tight", "Inter", system-ui, sans-serif`;
     cx.textAlign = 'center'; cx.textBaseline = 'middle';
     if ('letterSpacing' in cx) cx.letterSpacing = `${-0.04 * size}px`;
-    const mw = cx.measureText(txt).width; if (mw > vw * 0.94) { size *= (vw * 0.94) / mw; cx.font = `500 ${size}px "Inter Tight", "Inter", system-ui, sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-0.04 * size}px`; }
+    const mw = cx.measureText(txt).width * ('letterSpacing' in cx ? 1 : 0.95); if (mw > vw * 0.9) { size *= (vw * 0.9) / mw; cx.font = `500 ${size}px "Inter Tight", "Inter", system-ui, sans-serif`; if ('letterSpacing' in cx) cx.letterSpacing = `${-0.04 * size}px`; }
+    cx.shadowColor = 'rgba(14,22,34,.38)'; cx.shadowBlur = size * 0.18; cx.shadowOffsetY = size * 0.02;
     cx.fillStyle = color; cx.fillText(txt, vw / 2, y); cx.restore();
   }
 
@@ -117,7 +118,7 @@
     if (sky) { sky.style.opacity = (1 - white).toFixed(3); sky.style.transform = `translate3d(${(-p * 6).toFixed(2)}%, ${(p * 4).toFixed(2)}%, 0) scale(${(1.12 + p * 0.25).toFixed(4)})`; }
     stage.style.setProperty('--veil', (1 - ramp(p, 0, 0.1)).toFixed(3));
     if (giant) { const k = ramp(p, 0, 0.1); giant.style.opacity = (1 - k).toFixed(3); giant.style.transform = `translate3d(0,${(k * 8).toFixed(2)}vh,0) scale(${(1 + k * 0.12).toFixed(3)})`; }
-    d.body.classList.toggle('vol-top', p < 0.06);
+    d.body.classList.toggle('vol-top', p < 0.085);
 
     // images
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh);
@@ -130,8 +131,9 @@
       const al = inA;   // le plan entrant se pose sur le précédent, sans creux de lumière
       const z = lerp(c.z0, c.z1, t) + 0.02 * (1 - inA), r = cover(im, z, 0.5, 0.5, vw / 2, vh / 2);
       if (geoEl && p >= c.a && p < c.b && geoEl.textContent !== c.geo) geoEl.textContent = c.geo;
+      if (geoEl) geoEl.parentNode.style.opacity = (vw / vh < 0.9 && p > 0.81) ? '0' : '';
       cx.globalAlpha = al; if (!wide(im, z)) cx.drawImage(im, r[0], r[1], r[2], r[3]);
-      if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.5 : 0.68), al * 0.9 * (1 - ramp(p, 0.075, 0.115)), Math.min(vw * 0.2, 320), '#fff');
+      if (ci === 0) giantText('JETBROKER', vh * (vw / vh < 0.9 ? 0.75 : 0.68), al * 0.9 * (1 - ramp(p, 0.075, 0.115)), Math.min(vw * 0.2, 320), '#fff');
     });
     cx.globalAlpha = 1;
 
