@@ -133,3 +133,24 @@ body.vol-top .geo{opacity:0}
 
 /* plus d'étiquette technique ni de coins de visée */
 .vol .geo{display:none!important}.vol-stage::after{display:none!important}
+
+/* ===== v14 : vraies vidéos, fondus au temps (aucun lag) ===== */
+.vol canvas,.vol .vol-sky{display:none!important}
+.shot{position:absolute;inset:0;opacity:0;z-index:0;overflow:hidden;transition:opacity 1.1s cubic-bezier(.4,0,.2,1);will-change:opacity;pointer-events:none}
+.shot.on{opacity:1;z-index:1}.shot.top{z-index:2}
+.shot .fg{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transform:scale(1.02);transform-origin:50% 50%;will-change:transform;backface-visibility:hidden}
+.shot.go .fg{animation:vpush 9s linear forwards}
+@keyframes vpush{from{transform:scale(1.02)}to{transform:scale(1.1)}}
+.shot .flou{display:none}
+.jb{position:absolute;left:50%;top:68%;z-index:3;transform:translate3d(-50%,0,0);margin:0;font:500 min(15.5vw,300px)/1 "Inter Tight",system-ui,sans-serif;letter-spacing:-.04em;color:#fff;white-space:nowrap;text-shadow:0 2px 40px rgba(14,22,34,.38);pointer-events:none}
+@media (max-aspect-ratio:9/10){
+  .shot .flou{display:block;position:absolute;inset:-6%;width:112%;height:112%;object-fit:cover}
+  .shot .fg{top:max(56px,calc((100% - 125vw) * .16));height:125vw;-webkit-mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
+  .jb{top:auto;bottom:21%;font-size:16vw}
+}
+@media (prefers-reduced-motion:reduce){.shot.go .fg{animation:none}}
+/* film : seule la couche texte est capturée, les images sont montées à part */
+html.film .shot{display:none!important}
+html.film,html.film body,html.film .vol,html.film .vol-stage{background:transparent!important}
+
+.ch-close::before{content:"";position:absolute;left:50%;top:46%;width:min(1100px,130vw);height:min(640px,90vh);transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(255,255,255,.62),rgba(255,255,255,.3) 60%,transparent);z-index:-1;pointer-events:none}
