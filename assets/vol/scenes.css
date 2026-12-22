@@ -1,0 +1,111 @@
+/* JetBroker Academy · « Le vol » en scènes plein écran.
+   Une grande photo par scène. Le défilement reste celui du téléphone : aucun calcul pendant
+   qu'on fait défiler. Les mouvements (profondeur, apparition des cartes) sont des animations
+   CSS liées au défilement, exécutées par le navigateur lui-même. */
+.st{position:relative;background:#1c1f23}
+.sc{position:relative;height:100svh;min-height:560px;overflow:hidden;contain:paint;isolation:isolate;color:#fff}
+.sc picture{position:absolute;inset:0}
+.sc img{position:absolute;left:0;top:-6%;width:100%;height:112%}
+.sc img{object-fit:cover;transform:none;transform-origin:50% 50%;will-change:transform}
+.sc::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(14,20,28,.32),rgba(14,20,28,0) 26%,rgba(14,20,28,0) 62%,rgba(14,20,28,.28))}
+
+/* mot géant, en profondeur derrière la carte */
+.mot{position:absolute;left:0;right:0;bottom:6%;z-index:1;margin:0;text-align:center;white-space:nowrap;font:500 min(16vw,280px)/1 "Inter Tight",IT,system-ui,sans-serif;letter-spacing:-.045em;color:rgba(255,255,255,.92);text-shadow:0 2px 50px rgba(14,22,34,.35);pointer-events:none;will-change:transform}
+.sc-hero .mot{bottom:9%}
+
+/* carte d'étape : fond plein, sans flou (le flou coûte cher au téléphone) */
+.sc .card{position:absolute;z-index:2;left:var(--pad);top:max(110px,16svh);width:min(430px,calc(100% - 2 * var(--pad)));box-sizing:border-box;padding:30px 32px 26px;background:rgba(255,255,255,.95);color:#1c1f23;box-shadow:0 30px 80px -30px rgba(10,16,24,.45);will-change:transform,opacity}
+.sc .card .n{display:block;font-size:11px;font-weight:500;letter-spacing:.28em;text-transform:uppercase;color:#6e737a;margin-bottom:12px}
+.sc .card h2{margin:0 0 12px;font-weight:300;font-size:clamp(23px,2.1vw,30px);line-height:1.18;letter-spacing:-.01em}
+.sc .card p{margin:0 0 14px;font-size:15px;line-height:1.6;color:#3a3f46}
+.sc .card .mod{display:block;margin-top:16px;padding-top:12px;border-top:1px solid #e4e5e7;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:#6e737a}
+.sc .card .spec{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px;margin-top:8px}
+.sc .card .spec span{display:block;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#6e737a}
+.sc .card .spec b{font-weight:400;font-size:17px}
+.sc .card .big{font-size:28px;font-weight:300;margin-top:6px}
+.sc .card .sig{width:100%;height:56px;fill:none;stroke:#1c1f23;stroke-width:2;stroke-linecap:round}
+.sc .card .sigline{display:flex;justify-content:space-between;border-top:1px solid #1c1f23;padding-top:6px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#6e737a}
+.sc .card .board .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #eceded;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6e737a}
+.sc .card .board .row.hot{color:#1c1f23;font-weight:500}
+.sc .card [data-flap]{display:inline-flex;gap:2px}
+.sc .card [data-flap] i{display:inline-block;width:15px;height:21px;line-height:21px;text-align:center;background:#1c1f23;color:#fff;font-style:normal;font-size:12px;font-weight:500;border-radius:2px}
+
+/* ouverture */
+.sc-hero-t{position:absolute;z-index:2;left:0;right:0;top:max(110px,15svh);text-align:center;padding:0 var(--pad);text-shadow:0 2px 30px rgba(10,16,24,.35)}
+.sc-hero-t .up{display:block;font-size:11px;font-weight:500;letter-spacing:.32em;text-transform:uppercase}
+.sc-hero-t h1{margin:14px 0 12px;font-weight:300;font-size:clamp(40px,6vw,92px);line-height:1.02;letter-spacing:-.025em}
+.sc-hero-t .sub{opacity:.92}
+.sc .cue{position:absolute;z-index:2;left:0;right:0;bottom:24px;text-align:center;font-size:10.5px;letter-spacing:.28em;text-transform:uppercase}
+.sc .cue i{display:block;width:1px;height:34px;margin:10px auto 0;background:#fff;opacity:.8}
+
+/* arrivée */
+.sc-close{color:#1c1f23}
+.sc-close::after{background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(255,255,255,.82),rgba(255,255,255,.35) 60%,rgba(255,255,255,0))}
+.close-t{position:absolute;z-index:2;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px var(--pad) 120px}
+.close-t .up{font-size:11px;font-weight:500;letter-spacing:.3em;text-transform:uppercase;color:#3a3f46}
+.close-t h2{margin:14px 0 6px;font-weight:300;font-size:clamp(28px,3.4vw,48px);line-height:1.12}
+.close-t .combig{font-weight:300;font-size:clamp(58px,10vw,150px);line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.close-t p{max-width:520px;margin:14px auto 26px;padding:10px 16px;background:rgba(255,255,255,.85);font-size:13.5px;line-height:1.55;color:#3a3f46}
+.close-t .cta-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+/* barre d'avancement : fixe, simple, mise à jour seulement quand on change de scène */
+.st-hud{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));z-index:40;transform:translate3d(-50%,0,0);display:flex;align-items:center;gap:18px;padding:10px 16px;background:rgba(255,255,255,.96);color:#1c1f23;box-shadow:0 12px 40px -16px rgba(10,16,24,.35);opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s;width:max-content;max-width:calc(100% - 24px);box-sizing:border-box}
+.st-hud.on{opacity:1;visibility:visible}
+.st-hud ol{display:flex;gap:12px;margin:0;padding:0;list-style:none}
+.st-hud li{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#a3a7ad;white-space:nowrap}
+.st-hud li b{display:inline-grid;place-items:center;width:20px;height:20px;border:1px solid currentColor;border-radius:50%;font-weight:500;font-size:10px;letter-spacing:0}
+.st-hud li.done{color:#1c1f23}.st-hud li.done b{background:#1c1f23;color:#fff;border-color:#1c1f23}
+.st-hud li.on{color:#1c1f23;font-weight:500}
+.st-hud .com{border-left:1px solid #e4e5e7;padding-left:14px;text-align:right}
+.st-hud .com span{display:block;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#6e737a}
+.st-hud .com b{font-weight:400;font-size:15px;font-variant-numeric:tabular-nums}
+
+/* téléphone : photo verticale plein écran, carte en bas */
+@media (max-aspect-ratio:9/10){
+  .sc .card{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));left:14px;right:14px;width:auto;padding:22px 22px 18px}
+  .sc .card{padding:18px 20px 16px}
+  .sc .card .n{margin-bottom:8px}
+  .sc .card h2{font-size:20px;margin-bottom:8px}
+  .sc .card p,.sc .card .mod{display:none}
+  .sc .card .spec{grid-template-columns:repeat(3,1fr);gap:8px 12px}
+  .sc .card .spec b{font-size:15px}
+  .sc .card .board .row{padding:5px 0}
+  .sc .card .sig{height:40px}
+  .sc .card .big{font-size:22px}
+  .mot{top:max(92px,12svh);bottom:auto;font-size:16vw}
+  .sc-hero .mot{top:auto;bottom:16%}
+  .st-hud{gap:10px;padding:8px 10px}
+  .st-hud li{font-size:0;gap:0}.st-hud li.on{font-size:9.5px;gap:5px}
+  .st-hud li b{width:18px;height:18px;font-size:9.5px}
+}
+
+/* repli (navigateurs sans animations liées au défilement) : simple apparition */
+.sc .card,.close-t>*{transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.sc:not(.in) .card,.sc-close:not(.in) .close-t>*{opacity:0;transform:translate3d(0,40px,0)}
+
+/* animations liées au défilement, calculées par le navigateur (Safari 26, Chrome) */
+@supports (animation-timeline:view()){
+  .sc .card,.close-t>*{transition:none}
+  .sc:not(.in) .card,.sc-close:not(.in) .close-t>*{opacity:1;transform:none}
+  .sc img{animation:sc-cam linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .mot{animation:sc-mot linear both;animation-timeline:view();animation-range:cover 0% cover 100%}
+  .sc .card{animation:sc-card linear both;animation-timeline:view();animation-range:entry 30% entry 90%}
+  .close-t>*{animation:sc-card linear both;animation-timeline:view();animation-range:entry 35% entry 95%}
+  .sc-hero img{animation-range:exit 0% exit 100%;animation-name:sc-cam-h}
+  .sc-hero .mot,.sc-hero-t{animation:sc-out linear both;animation-timeline:view();animation-range:exit 0% exit 60%}
+}
+@keyframes sc-cam{from{transform:translate3d(0,-5%,0)}to{transform:translate3d(0,5%,0)}}
+@keyframes sc-cam-h{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,5%,0) scale(1.06)}}
+@keyframes sc-mot{from{transform:translate3d(18%,0,0)}to{transform:translate3d(-18%,0,0)}}
+@keyframes sc-card{from{opacity:0;transform:translate3d(0,70px,0)}to{opacity:1;transform:none}}
+@keyframes sc-out{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,-60px,0)}}
+@media (prefers-reduced-motion:reduce){.sc img,.mot,.sc .card,.close-t>*,.sc-hero-t{animation:none!important;transition:none!important;opacity:1!important;transform:none!important}}
+
+/* « Embarquez. » : l'écho se déploie au défilement, sans script */
+@property --s{syntax:'<number>';inherits:true;initial-value:.5}
+.echo .after{margin-top:calc(.5 * min(12vw,200px) + 40px)}
+@supports (animation-timeline:view()){
+  .echo{animation:echo-s linear both;animation-timeline:view();animation-range:entry 0% cover 60%}
+}
+@keyframes echo-s{from{--s:0}to{--s:1}}
+@media (max-aspect-ratio:9/10){.sc:not(.sc-hero) .mot{display:none}}
