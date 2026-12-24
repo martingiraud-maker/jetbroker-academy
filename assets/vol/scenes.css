@@ -109,3 +109,12 @@
 }
 @keyframes echo-s{from{--s:0}to{--s:1}}
 @media (max-aspect-ratio:9/10){.sc:not(.sc-hero) .mot{display:none}}
+
+/* relief 3D (relief.js) : la toile dessinée par la carte graphique remplace les photos */
+.relief{position:fixed;left:0;top:0;width:100%;height:100lvh;z-index:0;display:block;visibility:hidden;pointer-events:none}
+html.gl .relief.on{visibility:visible}
+html.gl .st{background:transparent}
+html.gl .sc{z-index:1;contain:none}
+html.gl .sc picture{visibility:hidden}
+html.gl .sc img{animation:none!important}
+@media (max-aspect-ratio:9/10){.sc-haut .card{bottom:auto;top:calc(72px + env(safe-area-inset-top))}}
