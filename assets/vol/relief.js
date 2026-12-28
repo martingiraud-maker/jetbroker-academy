@@ -10,7 +10,7 @@
   const cv = d.createElement('canvas'); cv.className = 'relief'; cv.setAttribute('aria-hidden', 'true');
   const gl = cv.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   if (!gl) return;
-  sec.prepend(cv);
+  d.body.prepend(cv);
 
   const scenes = [...sec.querySelectorAll('.sc')];
   const names = scenes.map((sc) => { const im = sc.querySelector('img'); return im ? im.getAttribute('src').replace(/^.*\/|-d\.jpg$/g, '') : ''; });
@@ -68,9 +68,28 @@
     if (i < 0 || i >= names.length) return null;
     const key = names[i] + '-' + SET; if (tex[key]) return tex[key];
     const o = tex[key] = { ok: 0, ar: SET === 'm' ? 9 / 16 : 16 / 9 };
-    o.c = texOf(`assets/vol/s/${key}.jpg`, (im) => { o.ar = im.naturalWidth / im.naturalHeight; o.ok++; need = 1; });
-    o.z = texOf(`assets/vol/s/${key}-z.jpg`, () => { o.ok++; need = 1; });
+    // la photo de la scène reste affichée tant que son relief n'est pas prêt
+    const done = () => { if (++o.ok === 2 && SET === key.slice(-1)) scenes[i].classList.add('r'); need = 1; };
+    o.c = texOf(`assets/vol/s/${key}.jpg`, (im) => { o.ar = im.naturalWidth / im.naturalHeight; done(); });
+    o.z = texOf(`assets/vol/s/${key}-z.jpg`, done);
     return o;
+  }
+
+  /* ---------- ouverture : la vidéo du décollage devient une texture ---------- */
+  const hv = sec.querySelector('.hero-v');
+  const vt = gl.createTexture(), flat = gl.createTexture();
+  [vt, flat].forEach((x) => { gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); });
+  gl.bindTexture(gl.TEXTURE_2D, flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
+  let vNew = true, vOk = false;
+  if (hv && hv.requestVideoFrameCallback) { const cb = () => { vNew = true; hv.requestVideoFrameCallback(cb); }; hv.requestVideoFrameCallback(cb); }
+  function videoTex() { // envoie l'image courante de la vidéo seulement quand elle a changé
+    if (!hv || hv.readyState < 2 || !hv.videoWidth) return vOk;
+    if (vNew || !hv.requestVideoFrameCallback) {
+      gl.bindTexture(gl.TEXTURE_2D, vt);
+      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hv); vOk = true; } catch (e) { return false; }
+      vNew = false;
+    }
+    return vOk;
   }
 
   /* ---------- petites maths de caméra ---------- */
@@ -96,7 +115,9 @@
   /* ---------- dessin d'une scène ---------- */
   const FOV = 0.62;
   function draw(i, u, a, t) {
-    const o = load(i); if (!o || o.ok < 2) return false;
+    let o;
+    if (i === 0) { if (!videoTex()) return false; o = { c: vt, z: flat, ar: hv.videoWidth / hv.videoHeight }; }
+    else { o = load(i); if (!o || o.ok < 2) return false; }
     const va = vw / vh, ar = o.ar;
     // plan à distance 1 qui couvre l'écran, avec une marge pour bouger la caméra
     const hh = 2 * Math.tan(FOV / 2) * 1.0, cov = Math.max(1, (va * hh) / (ar * hh));
@@ -132,6 +153,7 @@
     // fondu entre la scène qui part et celle qui arrive, pendant que la précédente plonge
     const f = sm(clamp((u + 0.45) / 0.3));
     let ok;
+    // pendant l'ouverture (vidéo), la cabine attend déjà derrière, prête quand on fait défiler
     if (u < -0.15 && i > 0) { ok = draw(i - 1, u + 1, 1, t); draw(i, u, f, t); }
     else ok = draw(i, u, 1, t) || (i > 0 && draw(i - 1, u + 1, 1, t));
     // les photos restent affichées tant que le relief n'a pas dessiné sa première image
@@ -143,9 +165,9 @@
   new IntersectionObserver((e) => { on = e[0].isIntersecting; cv.classList.toggle('on', on); if (on) start(); }, { rootMargin: '100px 0px' }).observe(sec);
   let rt = 0; W.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 120); });
   d.addEventListener('visibilitychange', () => { if (!d.hidden) start(); });
-  size(); load(0);
+  size();
   // toutes les scènes sont chargées une à une dès l'ouverture, pour ne rien charger pendant le défilement
-  let q = 1; const next = () => { if (q >= names.length) return; load(q++); setTimeout(next, 250); };
-  setTimeout(next, 400);
+  let q = 1; const next = () => { if (q >= names.length) return; load(q++); setTimeout(next, 120); };
+  next();
   W.__relief = { get S() { return S; }, get ms() { return cost; } };
 })();

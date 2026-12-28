@@ -15,6 +15,17 @@
   once(up, (el) => el.classList.add('in'), { rootMargin: '0px 0px -12% 0px' });
   if (!sec) return;
 
+  // vidéo du décollage : choisie selon l'écran, lancée quand l'ouverture est visible
+  const hv = sec.querySelector('.hero-v');
+  if (hv && !RM) {
+    const pick = () => { const src = W.innerWidth / W.innerHeight < 0.9 ? hv.dataset.m : hv.dataset.d; if (!hv.src.endsWith(src)) { hv.poster = src.replace('.mp4', '-v.jpg'); hv.src = src; hv.load(); } };
+    pick(); W.addEventListener('orientationchange', () => setTimeout(pick, 300));
+    hv.addEventListener('playing', () => hv.classList.add('on'));
+    const play = () => { const p = hv.play(); if (p && p.catch) p.catch(() => {}); };
+    play(); W.addEventListener('touchstart', play, { passive: true, once: true });
+    if ('IntersectionObserver' in W) new IntersectionObserver((e) => { e[0].isIntersecting ? play() : hv.pause(); }).observe(hv.parentNode);
+  }
+
   const scenes = [...sec.querySelectorAll('.sc')];
   const hud = sec.querySelector('.st-hud'), steps = hud ? [...hud.querySelectorAll('li')] : [], hudCom = hud && hud.querySelector('[data-com]');
   const comBig = sec.querySelector('[data-combig]'), apa = sec.querySelector('[data-apa]'), price = sec.querySelector('[data-price]');
