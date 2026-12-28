@@ -124,3 +124,15 @@ html.gl .sc.r img{animation:none!important}
 .hero-v.on{opacity:1}
 html.gl .hero-v{opacity:0!important}
 html.gl .st{position:relative;z-index:1}
+
+/* ouverture en piste (relief.js ajoute html.run) : trois écrans de défilement pendant lesquels
+   l'avion accélère et décolle, l'image reste en place */
+.hero-in{position:absolute;inset:0}
+html.run .sc-hero{height:300svh;overflow:clip;contain:none}
+html.run .hero-in{position:sticky;top:0;height:100svh;min-height:560px}
+@supports (animation-timeline:view()){
+  html.run .sc-hero{view-timeline:--piste block}
+  html.run .sc-hero .cue{animation:sc-out linear both;animation-timeline:--piste;animation-range:contain 0% contain 8%}
+  html.run .sc-hero-t{animation:sc-out linear both;animation-timeline:--piste;animation-range:contain 10% contain 40%}
+  html.run .sc-hero .mot{animation:sc-out linear both;animation-timeline:--piste;animation-range:contain 55% contain 90%}
+}

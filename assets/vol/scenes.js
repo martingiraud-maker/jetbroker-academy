@@ -17,7 +17,7 @@
 
   // vidéo du décollage : choisie selon l'écran, lancée quand l'ouverture est visible
   const hv = sec.querySelector('.hero-v');
-  if (hv && !RM) {
+  if (hv && !RM && !document.documentElement.classList.contains('run')) {
     const pick = () => { const src = W.innerWidth / W.innerHeight < 0.9 ? hv.dataset.m : hv.dataset.d; if (!hv.src.endsWith(src)) { hv.poster = src.replace('.mp4', '-v.jpg'); hv.src = src; hv.load(); } };
     pick(); W.addEventListener('orientationchange', () => setTimeout(pick, 300));
     hv.addEventListener('playing', () => hv.classList.add('on'));

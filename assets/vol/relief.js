@@ -11,6 +11,8 @@
   const gl = cv.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   if (!gl) return;
   d.body.prepend(cv);
+  // l'ouverture devient une piste : on fait défiler, l'avion accélère et décolle (voir scenes.css)
+  d.documentElement.classList.add('run');
 
   const scenes = [...sec.querySelectorAll('.sc')];
   const names = scenes.map((sc) => { const im = sc.querySelector('img'); return im ? im.getAttribute('src').replace(/^.*\/|-d\.jpg$/g, '') : ''; });
@@ -25,15 +27,15 @@
     vec3 q = vec3((p.x - .5) * sz.x, (.5 - p.y) * sz.y, (z - .5) * K);
     gl_Position = M * vec4(q, 1.); }`;
   const FS = `#version 300 es
-  precision highp float; in vec2 uv; in float zz; uniform sampler2D ct; uniform float A; out vec4 o;
-  void main(){ vec3 c = texture(ct, uv).rgb; vec2 e = uv - .5; c *= 1. - .28 * dot(e, e);
+  precision highp float; precision mediump sampler2DArray; in vec2 uv; in float zz; uniform sampler2D ct; uniform sampler2DArray ta; uniform vec3 L; uniform float UA; uniform float A; out vec4 o;
+  void main(){ vec3 c = UA > .5 ? mix(texture(ta, vec3(uv, L.x)).rgb, texture(ta, vec3(uv, L.y)).rgb, L.z) : texture(ct, uv).rgb; vec2 e = uv - .5; c *= 1. - .28 * dot(e, e);
     o = vec4(c, A); }`;
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { cv.remove(); return; }
   gl.useProgram(pr);
-  const U = {}; ['zt', 'ct', 'M', 'sz', 'K', 'A'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
-  gl.uniform1i(U.ct, 0); gl.uniform1i(U.zt, 1);
+  const U = {}; ['zt', 'ct', 'ta', 'L', 'UA', 'M', 'sz', 'K', 'A'].forEach((k) => { U[k] = gl.getUniformLocation(pr, k); });
+  gl.uniform1i(U.ct, 0); gl.uniform1i(U.zt, 1); gl.uniform1i(U.ta, 2);
 
   /* ---------- maillage : une grille fine, déformée par la profondeur ---------- */
   function grid(nx, ny) {
@@ -75,21 +77,40 @@
     return o;
   }
 
-  /* ---------- ouverture : la vidéo du décollage devient une texture ---------- */
-  const hv = sec.querySelector('.hero-v');
-  const vt = gl.createTexture(), flat = gl.createTexture();
-  [vt, flat].forEach((x) => { gl.bindTexture(gl.TEXTURE_2D, x); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); });
-  gl.bindTexture(gl.TEXTURE_2D, flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
-  let vNew = true, vOk = false;
-  if (hv && hv.requestVideoFrameCallback) { const cb = () => { vNew = true; hv.requestVideoFrameCallback(cb); }; hv.requestVideoFrameCallback(cb); }
-  function videoTex() { // envoie l'image courante de la vidéo seulement quand elle a changé
-    if (!hv || hv.readyState < 2 || !hv.videoWidth) return vOk;
-    if (vNew || !hv.requestVideoFrameCallback) {
-      gl.bindTexture(gl.TEXTURE_2D, vt);
-      try { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, hv); vOk = true; } catch (e) { return false; }
-      vNew = false;
-    }
-    return vOk;
+  /* ---------- ouverture : le décollage, image par image, piloté par le défilement ----------
+     62 images du vrai décollage rangées une fois pour toutes dans la carte graphique :
+     pendant le défilement on ne fait que choisir l'image (et fondre avec la suivante), rien n'est envoyé. */
+  const TN = 62;
+  const tk = { set: '', ta: null, z: null, n: 0, got: [], ar: 16 / 9, zok: false };
+  function takeoff() {
+    if (tk.set === SET) return tk;
+    if (tk.ta) gl.deleteTexture(tk.ta);
+    Object.assign(tk, { set: SET, ta: gl.createTexture(), n: 0, got: new Array(TN).fill(false), zok: false, w: 0 });
+    const dir = `assets/vol/s/decol-${SET}/`, set = SET;
+    tk.z = texOf(dir + 'z.jpg', () => { if (tk.set === set) { tk.zok = true; need = 1; } });
+    let q = 0, busy = 0;
+    const put = (k, im) => {
+      if (tk.set !== set) return;
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tk.ta);
+      if (!tk.w) { tk.w = im.width; tk.h = im.height; tk.ar = tk.w / tk.h;
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, tk.w, tk.h, TN);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k, tk.w, tk.h, 1, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      if (im.close) im.close();
+      tk.got[k] = true; while (tk.n < TN && tk.got[tk.n]) tk.n++; need = 1;
+    };
+    const one = () => {
+      if (tk.set !== set || q >= TN) return; const k = q++; busy++;
+      const url = dir + String(k + 1).padStart(2, '0') + '.jpg';
+      const im = new Image(); im.decoding = 'async';
+      im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { put(k, im); busy--; one(); });
+      im.onerror = () => { busy--; one(); };
+      im.src = url;
+    };
+    // la première image d'abord (l'avion au bout de la piste), puis le reste, quatre à la fois
+    one(); setTimeout(() => { one(); one(); one(); }, 60);
+    return tk;
   }
 
   /* ---------- petites maths de caméra ---------- */
@@ -116,8 +137,12 @@
   const FOV = 0.62;
   function draw(i, u, a, t) {
     let o;
-    if (i === 0) { if (!videoTex()) return false; o = { c: vt, z: flat, ar: hv.videoWidth / hv.videoHeight }; }
-    else { o = load(i); if (!o || o.ok < 2) return false; }
+    if (i === 0) {
+      const T = takeoff(); if (!T.n || !T.zok) return false;
+      const fi = Math.min(P * (TN - 1), T.n - 1), f0 = Math.floor(fi);
+      gl.uniform3f(U.L, f0, Math.min(f0 + 1, T.n - 1), fi - f0); gl.uniform1f(U.UA, 1);
+      o = { c: null, z: T.z, ar: T.ar };
+    } else { o = load(i); if (!o || o.ok < 2) return false; gl.uniform1f(U.UA, 0); }
     const va = vw / vh, ar = o.ar;
     // plan à distance 1 qui couvre l'écran, avec une marge pour bouger la caméra
     const hh = 2 * Math.tan(FOV / 2) * 1.0, cov = Math.max(1, (va * hh) / (ar * hh));
@@ -125,28 +150,35 @@
     // trajet de la caméra : elle arrive, glisse sur le côté, puis plonge vers la scène suivante
     const k = clamp((u + 0.75) / 1.5), dive = sm(clamp((u - 0.25) / 0.5));
     const idle = RM ? 0 : 1;
-    const ez = 1.04 - 0.08 * k - 0.30 * dive;
+    // pendant le décollage, la caméra s'avance doucement vers la piste et lève les yeux avec l'avion
+    const run = i === 0 ? sm(P) : 0;
+    const ez = 1.04 - 0.08 * k - 0.30 * dive - 0.10 * run;
     // marge disponible sur les côtés à cette distance : la caméra ne montre jamais le bord de la photo
     const mx = Math.max(0, sx / 2 - Math.tan(FOV / 2) * ez * va), my = Math.max(0, sy / 2 - Math.tan(FOV / 2) * ez);
     const ex = mx * 0.85 * ((k - 0.5) * 1.1 + 0.35 * Math.sin(t * 0.37) * idle) * (i % 2 ? -1 : 1);
-    const ey = my * 0.85 * ((0.5 - k) * 0.6 + 0.35 * Math.sin(t * 0.29 + 1.3) * idle);
+    const ey = my * 0.85 * clamp((0.5 - k) * 0.6 + 0.35 * Math.sin(t * 0.29 + 1.3) * idle * (1 - run) + 0.8 * run, -1, 1);
     const V = look(ex, ey, ez, ex * 0.25, ey * 0.25, 0);
-    const P = persp(FOV, va, 0.05, 10);
-    gl.uniformMatrix4fv(U.M, false, mul(P, V)); gl.uniform2f(U.sz, sx, sy);
+    const PM = persp(FOV, va, 0.05, 10);
+    gl.uniformMatrix4fv(U.M, false, mul(PM, V)); gl.uniform2f(U.sz, sx, sy);
     gl.uniform1f(U.K, sy * (SET === 'm' ? 0.19 : 0.21)); gl.uniform1f(U.A, a);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.c);
+    if (o.c) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.c); }
+    else { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, takeoff().ta); }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, o.z);
     gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_INT, 0);
     return true;
   }
 
   /* ---------- boucle ---------- */
-  let cost = 0, S = null, need = 1, on = false, raf = 0, last = 0;
-  const target = () => { const r = sec.getBoundingClientRect(); return -r.top / (scenes[0].offsetHeight || W.innerHeight); };
+  let cost = 0, Y = null, S = 0, P = 0, need = 1, on = false, raf = 0, last = 0;
+  const target = () => -sec.getBoundingClientRect().top;
+  function place(y) { // position lissée (en pixels) → avancée du décollage P et scène S
+    const h = scenes[1] ? scenes[1].offsetHeight : W.innerHeight, run = Math.max(0, scenes[0].offsetHeight - h);
+    P = run ? clamp(y / run) : 1; S = Math.max(0, y - run) / h;
+  }
   function frame(now) {
     raf = 0; if (!on) return; const c0 = performance.now();
     const t = now / 1000, dt = Math.min(0.05, last ? t - last : 0.016); last = t;
-    const g = target(); S = S === null ? g : S + (g - S) * (1 - Math.exp(-dt * 9));
+    const g = target(); Y = Y === null ? g : Y + (g - Y) * (1 - Math.exp(-dt * 9)); place(Y);
     const i = clamp(Math.floor(S + 0.5), 0, scenes.length - 1), u = S - i;
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0.11, 0.12, 0.14, 1); gl.clear(gl.COLOR_BUFFER_BIT);
@@ -169,5 +201,6 @@
   // toutes les scènes sont chargées une à une dès l'ouverture, pour ne rien charger pendant le défilement
   let q = 1; const next = () => { if (q >= names.length) return; load(q++); setTimeout(next, 120); };
   next();
-  W.__relief = { get S() { return S; }, get ms() { return cost; } };
+  takeoff();
+  W.__relief = { get S() { return S; }, get P() { return P; }, get ms() { return cost; }, get n() { return tk.n; } };
 })();
