@@ -186,7 +186,9 @@
     const f = sm(clamp((u + 0.45) / 0.3));
     let ok;
     // pendant l'ouverture (vidéo), la cabine attend déjà derrière, prête quand on fait défiler
-    if (u < -0.15 && i > 0) { ok = draw(i - 1, u + 1, 1, t); draw(i, u, f, t); }
+    // juste après le décollage : la cabine apparaît tôt et lentement, pendant que la caméra file vers le ciel
+    if (S < 1 && scenes.length > 1) { ok = draw(0, S, 1, t); if (S > 0.08) draw(1, S - 1, sm(clamp((S - 0.08) / 0.5)), t); }
+    else if (u < -0.15 && i > 0) { ok = draw(i - 1, u + 1, 1, t); draw(i, u, f, t); }
     else ok = draw(i, u, 1, t) || (i > 0 && draw(i - 1, u + 1, 1, t));
     // les photos restent affichées tant que le relief n'a pas dessiné sa première image
     if (ok && !d.documentElement.classList.contains('gl')) d.documentElement.classList.add('gl');
