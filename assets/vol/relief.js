@@ -82,7 +82,7 @@
      rangées une fois pour toutes dans la carte graphique. Pendant le défilement on ne fait que choisir
      l'image (et la fondre avec la suivante) : rien n'est envoyé, rien ne saccade.
      Seules la scène en cours et ses voisines restent en mémoire. */
-  const CLIP = { decollage: ['decol', 62], acheteur: ['acheteur', 48], offre: ['offre', 48], contrat: ['contrat', 48], vente: ['vente', 48], ciel: ['ciel', 48] };
+  const CLIP = { decollage: ['decol', 62], acheteur: ['acheteur', 40], offre: ['offre', 40], contrat: ['contrat', 40], vente: ['vente', 40], ciel: ['ciel', 40] };
   const seqs = {};
   const flat = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
