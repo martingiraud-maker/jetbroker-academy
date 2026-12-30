@@ -8,7 +8,7 @@
   const sec = d.getElementById('vol'); if (!sec) return;
   const RM = W.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cv = d.createElement('canvas'); cv.className = 'relief'; cv.setAttribute('aria-hidden', 'true');
-  const gl = cv.getContext('webgl2', { antialias: true, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
+  const gl = cv.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: 'high-performance' });
   if (!gl) return;
   d.body.prepend(cv);
   // l'ouverture devient une piste : on fait défiler, l'avion accélère et décolle (voir scenes.css)
@@ -93,34 +93,46 @@
     const o = seqs[key] = { N, ta: gl.createTexture(), n: 0, got: new Array(N).fill(false), w: 0, ar: SET === 'm' ? 9 / 16 : 16 / 9, dead: false };
     // le décollage garde sa carte de profondeur (le décor ne bouge pas) ; les scènes filmées restent planes
     if (i === 0) { o.zok = false; o.z = texOf(dir + 'z.jpg', () => { o.zok = true; need = 1; }); } else { o.zok = true; o.z = flat; }
-    // les images sont regroupées par planches de 8 (empilées en hauteur) : une planche = 8 images envoyées d'un coup
+    // les images sont regroupées par planches de 8 (empilées en hauteur). Une planche est décodée hors de l'affichage
+    // (createImageBitmap), puis envoyée à la carte graphique image par image, deux au plus par rafraîchissement d'écran :
+    // jamais de gros envoi qui ferait sauter une image pendant le défilement.
     let q = 0; const NP = Math.ceil(N / 8);
-    const put = (k, im) => {
-      if (o.dead || SET !== set) return;
-      const cnt = Math.min(8, N - k * 8), w = im.naturalWidth, h = Math.round(im.naturalHeight / cnt);
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, o.ta);
-      if (!o.w) { o.w = w; o.h = h; o.ar = w / h;
-        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, w, h, N);
+    const got = (k, bmp) => {
+      if (o.dead || SET !== set) { if (bmp.close) bmp.close(); return; }
+      const cnt = Math.min(8, N - k * 8);
+      if (!o.w) { o.w = bmp.width; o.h = Math.round(bmp.height / cnt); o.ar = o.w / o.h;
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, o.ta);
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, o.w, o.h, N);
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-      gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, o.h);
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k * 8, o.w, o.h, cnt, gl.RGBA, gl.UNSIGNED_BYTE, im);
-      gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, 0);
-      for (let j = 0; j < cnt; j++) o.got[k * 8 + j] = true;
-      while (o.n < N && o.got[o.n]) o.n++;
-      if (o.n && o.zok && i > 0) scenes[i].classList.add('r');
-      need = 1;
+      for (let j = 0; j < cnt; j++) upQ.push({ o, i, bmp, k, j, last: j === cnt - 1 });
+      one();
     };
     const one = () => {
       if (o.dead || q >= NP) return; const k = q++;
-      const im = new Image(); im.decoding = 'async';
-      im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { put(k, im); one(); });
-      im.onerror = () => one();
-      im.src = dir + 'p' + k + '.jpg';
+      const url = dir + 'p' + k + '.jpg';
+      if (W.createImageBitmap && W.fetch) fetch(url).then((r) => r.blob()).then((b) => createImageBitmap(b)).then((bm) => got(k, bm)).catch(() => one());
+      else { const im = new Image(); im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => got(k, im)); im.onerror = () => one(); im.src = url; }
     };
-    // la première planche d'abord, puis le reste, deux à la fois
-    one(); setTimeout(one, 60);
+    one();
     return o;
+  }
+  const upQ = [];
+  function pump(t0) { // envoie au plus deux images de film par rafraîchissement, et jamais plus de 4 ms
+    let n = 0;
+    while (upQ.length && n < 2 && performance.now() - t0 < 4) {
+      const u = upQ.shift(), o = u.o;
+      if (o.dead) { if (u.last && u.bmp.close) u.bmp.close(); continue; }
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, o.ta);
+      gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, o.h); gl.pixelStorei(gl.UNPACK_SKIP_IMAGES, u.j);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, u.k * 8 + u.j, o.w, o.h, 1, gl.RGBA, gl.UNSIGNED_BYTE, u.bmp);
+      gl.pixelStorei(gl.UNPACK_SKIP_IMAGES, 0); gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, 0);
+      if (u.last && u.bmp.close) u.bmp.close();
+      o.got[u.k * 8 + u.j] = true; while (o.n < o.N && o.got[o.n]) o.n++;
+      if (o.n && o.zok && u.i > 0) scenes[u.i].classList.add('r');
+      n++; need = 1;
+    }
+    // la scène en cours passe avant les autres
   }
   function keep(list) { // libère la mémoire des vidéos trop loin de l'écran
     for (const k in seqs) if (!list.includes(k)) { seqs[k].dead = true; gl.deleteTexture(seqs[k].ta); delete seqs[k]; }
@@ -200,6 +212,7 @@
     const want = [];
     for (const j of [i - 1, i, i + 1]) if (j >= 0 && j < scenes.length && CLIP[names[j]] && (j !== i - 1 || u < 0)) { seq(j); want.push(j + SET); }
     keep(want);
+    pump(c0);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0.11, 0.12, 0.14, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     // fondu entre la scène qui part et celle qui arrive, pendant que la précédente plonge

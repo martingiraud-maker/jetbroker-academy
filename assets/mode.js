@@ -15,4 +15,5 @@
   }
   var r = hd.querySelector('nav.r'); if (r) r.insertBefore(mk(''), r.firstChild);
   hd.appendChild(mk(' m'));
+  document.querySelectorAll('[data-classique]').forEach(function (a) { a.addEventListener('click', function () { try { localStorage.setItem('jbaMode', 'classique'); } catch (e) {} }); });
 })();
