@@ -77,40 +77,48 @@
     return o;
   }
 
-  /* ---------- ouverture : le décollage, image par image, piloté par le défilement ----------
-     62 images du vrai décollage rangées une fois pour toutes dans la carte graphique :
-     pendant le défilement on ne fait que choisir l'image (et fondre avec la suivante), rien n'est envoyé. */
-  const TN = 62;
-  const tk = { set: '', ta: null, z: null, n: 0, got: [], ar: 16 / 9, zok: false };
-  function takeoff() {
-    if (tk.set === SET) return tk;
-    if (tk.ta) gl.deleteTexture(tk.ta);
-    Object.assign(tk, { set: SET, ta: gl.createTexture(), n: 0, got: new Array(TN).fill(false), zok: false, w: 0 });
-    const dir = `assets/vol/s/decol-${SET}/`, set = SET;
-    tk.z = texOf(dir + 'z.jpg', () => { if (tk.set === set) { tk.zok = true; need = 1; } });
-    let q = 0, busy = 0;
+  /* ---------- vidéos image par image, pilotées par le défilement ----------
+     Le décollage et les scènes filmées (acheteur, contrat, vente, ciel) sont découpés en images,
+     rangées une fois pour toutes dans la carte graphique. Pendant le défilement on ne fait que choisir
+     l'image (et la fondre avec la suivante) : rien n'est envoyé, rien ne saccade.
+     Seules la scène en cours et ses voisines restent en mémoire. */
+  const CLIP = { decollage: ['decol', 62], acheteur: ['acheteur', 48], contrat: ['contrat', 48], vente: ['vente', 48], ciel: ['ciel', 48] };
+  const seqs = {};
+  const flat = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, flat); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255]));
+  function seq(i) {
+    const c = CLIP[names[i]]; if (!c) return null;
+    const key = i + SET; if (seqs[key]) return seqs[key];
+    const N = c[1], dir = `assets/vol/s/${c[0]}-${SET}/`, set = SET;
+    const o = seqs[key] = { N, ta: gl.createTexture(), n: 0, got: new Array(N).fill(false), w: 0, ar: SET === 'm' ? 9 / 16 : 16 / 9, dead: false };
+    // le décollage garde sa carte de profondeur (le décor ne bouge pas) ; les scènes filmées restent planes
+    if (i === 0) { o.zok = false; o.z = texOf(dir + 'z.jpg', () => { o.zok = true; need = 1; }); } else { o.zok = true; o.z = flat; }
+    let q = 0;
     const put = (k, im) => {
-      if (tk.set !== set) return;
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, tk.ta);
-      if (!tk.w) { tk.w = im.width; tk.h = im.height; tk.ar = tk.w / tk.h;
-        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, tk.w, tk.h, TN);
+      if (o.dead || SET !== set) return;
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, o.ta);
+      if (!o.w) { o.w = im.width; o.h = im.height; o.ar = o.w / o.h;
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, o.w, o.h, N);
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k, tk.w, tk.h, 1, gl.RGBA, gl.UNSIGNED_BYTE, im);
-      if (im.close) im.close();
-      tk.got[k] = true; while (tk.n < TN && tk.got[tk.n]) tk.n++; need = 1;
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k, o.w, o.h, 1, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      o.got[k] = true; while (o.n < N && o.got[o.n]) o.n++;
+      if (o.n && o.zok && i > 0) scenes[i].classList.add('r');
+      need = 1;
     };
     const one = () => {
-      if (tk.set !== set || q >= TN) return; const k = q++; busy++;
-      const url = dir + String(k + 1).padStart(2, '0') + '.jpg';
+      if (o.dead || q >= N) return; const k = q++;
       const im = new Image(); im.decoding = 'async';
-      im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { put(k, im); busy--; one(); });
-      im.onerror = () => { busy--; one(); };
-      im.src = url;
+      im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { put(k, im); one(); });
+      im.onerror = () => one();
+      im.src = dir + String(k + 1).padStart(2, '0') + '.jpg';
     };
-    // la première image d'abord (l'avion au bout de la piste), puis le reste, quatre à la fois
-    one(); setTimeout(() => { one(); one(); one(); }, 60);
-    return tk;
+    // la première image d'abord, puis le reste, trois à la fois
+    one(); setTimeout(() => { one(); one(); }, 60);
+    return o;
+  }
+  function keep(list) { // libère la mémoire des vidéos trop loin de l'écran
+    for (const k in seqs) if (!list.includes(k)) { seqs[k].dead = true; gl.deleteTexture(seqs[k].ta); delete seqs[k]; }
   }
 
   /* ---------- petites maths de caméra ---------- */
@@ -137,9 +145,12 @@
   const FOV = 0.62;
   function draw(i, u, a, t) {
     let o;
-    if (i === 0) {
-      const T = takeoff(); if (!T.n || !T.zok) return false;
-      const fi = Math.min(P * (TN - 1), T.n - 1), f0 = Math.floor(fi);
+    let T = null;
+    if (CLIP[names[i]]) {
+      T = seq(i); if (!T.n || !T.zok) return false;
+      // le décollage avance avec la piste ; une scène filmée se déroule de son arrivée à son départ
+      const pr = i === 0 ? P : clamp((u + 0.6) / 1.3);
+      const fi = Math.min(pr * (T.N - 1), T.n - 1), f0 = Math.floor(fi);
       gl.uniform3f(U.L, f0, Math.min(f0 + 1, T.n - 1), fi - f0); gl.uniform1f(U.UA, 1);
       o = { c: null, z: T.z, ar: T.ar };
     } else { o = load(i); if (!o || o.ok < 2) return false; gl.uniform1f(U.UA, 0); }
@@ -162,7 +173,7 @@
     gl.uniformMatrix4fv(U.M, false, mul(PM, V)); gl.uniform2f(U.sz, sx, sy);
     gl.uniform1f(U.K, sy * (SET === 'm' ? 0.19 : 0.21)); gl.uniform1f(U.A, a);
     if (o.c) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, o.c); }
-    else { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, takeoff().ta); }
+    else { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D_ARRAY, T.ta); }
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, o.z);
     gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_INT, 0);
     return true;
@@ -180,6 +191,10 @@
     const t = now / 1000, dt = Math.min(0.05, last ? t - last : 0.016); last = t;
     const g = target(); Y = Y === null ? g : Y + (g - Y) * (1 - Math.exp(-dt * 9)); place(Y);
     const i = clamp(Math.floor(S + 0.5), 0, scenes.length - 1), u = S - i;
+    // vidéos gardées en mémoire : la scène en cours, la suivante, et la précédente tant qu'on la voit encore
+    const want = [];
+    for (const j of [i - 1, i, i + 1]) if (j >= 0 && j < scenes.length && CLIP[names[j]] && (j !== i - 1 || u < 0)) { seq(j); want.push(j + SET); }
+    keep(want);
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0.11, 0.12, 0.14, 1); gl.clear(gl.COLOR_BUFFER_BIT);
     // fondu entre la scène qui part et celle qui arrive, pendant que la précédente plonge
@@ -201,8 +216,8 @@
   d.addEventListener('visibilitychange', () => { if (!d.hidden) start(); });
   size();
   // toutes les scènes sont chargées une à une dès l'ouverture, pour ne rien charger pendant le défilement
-  let q = 1; const next = () => { if (q >= names.length) return; load(q++); setTimeout(next, 120); };
+  let q = 1; const next = () => { while (q < names.length && CLIP[names[q]]) q++; if (q >= names.length) return; load(q++); setTimeout(next, 120); };
   next();
-  takeoff();
-  W.__relief = { get S() { return S; }, get P() { return P; }, get ms() { return cost; }, get n() { return tk.n; } };
+  seq(0);
+  W.__relief = { get S() { return S; }, get P() { return P; }, get ms() { return cost; }, get n() { return seqs['0' + SET] ? seqs['0' + SET].n : 0; }, get mem() { return Object.keys(seqs); } };
 })();
