@@ -154,7 +154,7 @@
   let vw = 0, vh = 0, dpr = 1;
   function size() {
     const s = port() ? 'm' : 'd'; if (s !== SET) { SET = s; mesh(); }
-    dpr = Math.min(W.devicePixelRatio || 1, 2); vw = cv.clientWidth; vh = cv.clientHeight;
+    dpr = Math.min(W.devicePixelRatio || 1, port() ? 1.5 : 2); vw = cv.clientWidth; vh = cv.clientHeight; // les images de film font 540 px de large : au-delà de 1,5, la carte graphique travaille pour rien
     cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); gl.viewport(0, 0, cv.width, cv.height); need = 1;
   }
 
@@ -206,7 +206,7 @@
   function frame(now) {
     raf = 0; if (!on) return; const c0 = performance.now();
     const t = now / 1000, dt = Math.min(0.05, last ? t - last : 0.016); last = t;
-    const g = target(); Y = Y === null ? g : Y + (g - Y) * (1 - Math.exp(-dt * 9)); place(Y);
+    const g = target(); Y = Y === null ? g : Y + (g - Y) * (1 - Math.exp(-dt * 14)); place(Y);
     const i = clamp(Math.floor(S + 0.5), 0, scenes.length - 1), u = S - i;
     // vidéos gardées en mémoire : la scène en cours, la suivante, et la précédente tant qu'on la voit encore
     const want = [];
