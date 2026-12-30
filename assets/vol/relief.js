@@ -93,28 +93,33 @@
     const o = seqs[key] = { N, ta: gl.createTexture(), n: 0, got: new Array(N).fill(false), w: 0, ar: SET === 'm' ? 9 / 16 : 16 / 9, dead: false };
     // le décollage garde sa carte de profondeur (le décor ne bouge pas) ; les scènes filmées restent planes
     if (i === 0) { o.zok = false; o.z = texOf(dir + 'z.jpg', () => { o.zok = true; need = 1; }); } else { o.zok = true; o.z = flat; }
-    let q = 0;
+    // les images sont regroupées par planches de 8 (empilées en hauteur) : une planche = 8 images envoyées d'un coup
+    let q = 0; const NP = Math.ceil(N / 8);
     const put = (k, im) => {
       if (o.dead || SET !== set) return;
+      const cnt = Math.min(8, N - k * 8), w = im.naturalWidth, h = Math.round(im.naturalHeight / cnt);
       gl.bindTexture(gl.TEXTURE_2D_ARRAY, o.ta);
-      if (!o.w) { o.w = im.width; o.h = im.height; o.ar = o.w / o.h;
-        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, o.w, o.h, N);
+      if (!o.w) { o.w = w; o.h = h; o.ar = w / h;
+        gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, w, h, N);
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k, o.w, o.h, 1, gl.RGBA, gl.UNSIGNED_BYTE, im);
-      o.got[k] = true; while (o.n < N && o.got[o.n]) o.n++;
+      gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, o.h);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, k * 8, o.w, o.h, cnt, gl.RGBA, gl.UNSIGNED_BYTE, im);
+      gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, 0);
+      for (let j = 0; j < cnt; j++) o.got[k * 8 + j] = true;
+      while (o.n < N && o.got[o.n]) o.n++;
       if (o.n && o.zok && i > 0) scenes[i].classList.add('r');
       need = 1;
     };
     const one = () => {
-      if (o.dead || q >= N) return; const k = q++;
+      if (o.dead || q >= NP) return; const k = q++;
       const im = new Image(); im.decoding = 'async';
       im.onload = () => (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => { put(k, im); one(); });
       im.onerror = () => one();
-      im.src = dir + String(k + 1).padStart(2, '0') + '.jpg';
+      im.src = dir + 'p' + k + '.jpg';
     };
-    // la première image d'abord, puis le reste, trois à la fois
-    one(); setTimeout(() => { one(); one(); }, 60);
+    // la première planche d'abord, puis le reste, deux à la fois
+    one(); setTimeout(one, 60);
     return o;
   }
   function keep(list) { // libère la mémoire des vidéos trop loin de l'écran
